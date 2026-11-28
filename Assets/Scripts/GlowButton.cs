@@ -9,13 +9,16 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
     [SerializeField] float hoverSpeed = 8f;
     [SerializeField] float pressFadeTime = 0.3f; //フラッシュが消えるまでの秒数
     [SerializeField] float pressScale = 0.95f;   // 押したときの大きさ
+    [SerializeField] Image glowImage;
 
     static readonly int HoverID = Shader.PropertyToID("_Hover");
     static readonly int PressID = Shader.PropertyToID("_Press");
     static readonly int SizeID = Shader.PropertyToID("_Size");
+    static readonly int PadID = Shader.PropertyToID("_Pad");
 
     Image image;
     Material material;
+    Material glowMaterial;
     RectTransform rectTransform;
 
     float hover;         // 今の _Hover の値
@@ -29,7 +32,14 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
 
         // ボタンごとにマテリアルを複製する
         material = new Material(image.material);
-        image.material = material;  
+        image.material = material;
+
+        //光用の Image のマテリアルも複製する
+        if(glowMaterial != null)
+        {
+            glowMaterial = new Material(glowImage.material);
+            glowImage.material = glowMaterial;
+        }
     }
 
     void Start()
@@ -47,6 +57,14 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
     {
         Vector2 size = rectTransform.rect.size;
         material.SetVector(SizeID,new Vector4(size.x,size.y,0,0));
+
+        //光用の Image の大きさと、はみ出している幅を渡す
+        if(glowMaterial != null)
+        {
+            Vector2 glowSize = glowImage.rectTransform.rect.size;
+            glowMaterial.SetVector(SizeID,new Vector4(glowSize.x,glowSize.y,0,0));
+            glowMaterial.SetFloat(PadID,(glowSize.x - size.x) * 0.5f);
+        }
     }
 
     void Update()
@@ -57,6 +75,13 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
 
         material.SetFloat(HoverID,hover);
         material.SetFloat(PressID,press);
+
+        //光用の Image にも同じ値を渡す
+        if(glowMaterial != null)
+        {
+            glowMaterial.SetFloat(HoverID,hover);
+            glowMaterial.SetFloat(PressID,press);
+        }
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -84,5 +109,6 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
     void OnDestroy()
     {
         if(material != null) Destroy(material);
+        if (glowMaterial != null) Destroy(glowMaterial);
     }
 }
