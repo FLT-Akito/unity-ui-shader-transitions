@@ -3773,6 +3773,7 @@ MonoBehaviour:
   restartButton: {fileID: 925714735}
   dissolveMaterial: {fileID: 2100000, guid: f02db83c23f29e54b9876e4f635609fa, type: 2}
   powerOffMaterial: {fileID: 2100000, guid: 74e78cee25b28f64fa0df629f8c41b0e, type: 2}
+  powerOnMaterial: {fileID: 2100000, guid: 11b2d74edf91b2249a2a39141610e5c6, type: 2}
 --- !u!114 &1945708126
 MonoBehaviour:
   m_ObjectHideFlags: 0

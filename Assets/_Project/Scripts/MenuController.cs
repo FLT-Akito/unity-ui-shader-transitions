@@ -21,7 +21,8 @@ public class MenuController : MonoBehaviour
     [Header("マテリアル")]
     [SerializeField] Material dissolveMaterial;
     [SerializeField] Material powerOffMaterial;
-
+    [SerializeField] Material powerOnMaterial;
+    
     void Start()
     {
         menuScreen.SetActive(true);
@@ -38,7 +39,7 @@ public class MenuController : MonoBehaviour
                                                         powerOffMaterial,1.2f));
 
         restartButton.onClick.AddListener(() => Switch(powerOffScreen,menuScreen,
-                                                       dissolveMaterial, 1.2f));
+                                                       powerOnMaterial, 1.2f));
     }
 
     void Switch(GameObject from, GameObject to, Material material, float duration)
