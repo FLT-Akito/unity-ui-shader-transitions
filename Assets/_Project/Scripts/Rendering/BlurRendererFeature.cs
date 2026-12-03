@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -6,93 +5,154 @@ using UnityEngine.Rendering.RenderGraphModule;
 
 public class BlurRendererFeature : ScriptableRendererFeature
 {
-    [SerializeField] BlurRendererFeatureSettings settings;
-    BlurRendererFeaturePass m_ScriptablePass;
+    [SerializeField] Material blurMaterial;
+    [SerializeField, Range(1, 8)] int downsample = 4;   // 何分の1に縮めるか
+    [SerializeField, Range(0.5f,4f)] float radius = 2f; // ぼかしの広がり
 
-    /// <inheritdoc/>
+    BlurPass pass;
+
+    // 最初に1回呼ばれる
     public override void Create()
     {
-        m_ScriptablePass = new BlurRendererFeaturePass(settings);
-
-        // Configures where the render pass should be injected.
-        m_ScriptablePass.renderPassEvent = RenderPassEvent.AfterRenderingOpaques;
-
-        // You can request URP color texture and depth buffer as inputs by uncommenting the line below,
-        // URP will ensure copies of these resources are available for sampling before executing the render pass.
-        // Only uncomment it if necessary, it will have a performance impact, especially on mobiles and other TBDR GPUs where it will break render passes.
-        //m_ScriptablePass.ConfigureInput(ScriptableRenderPassInput.Color | ScriptableRenderPassInput.Depth);
-
-        // You can request URP to render to an intermediate texture by uncommenting the line below.
-        // Use this option for passes that do not support rendering directly to the backbuffer.
-        // Only uncomment it if necessary, it will have a performance impact, especially on mobiles and other TBDR GPUs where it will break render passes.
-        //m_ScriptablePass.requiresIntermediateTexture = true;
+        pass = new BlurPass();
+        pass.renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+        pass.requiresIntermediateTexture = true;
     }
 
-    // Here you can inject one or multiple render passes in the renderer.
-    // This method is called when setting up the renderer once per-camera.
+    // 毎フレーム、カメラごとに呼ばれる
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        renderer.EnqueuePass(m_ScriptablePass);
+        if(blurMaterial == null) return;
+        if(renderingData.cameraData.cameraType != CameraType.Game) return;
+        if(Shader.GetGlobalFloat(BlurPass.BlurAmountId) <= 0.001f) return;
+
+        pass.Setup(blurMaterial,downsample,radius);
+        renderer.EnqueuePass(pass);
     }
 
-    // Use this class to pass around settings from the feature to the pass
-    [Serializable]
-    public class BlurRendererFeatureSettings
+    // 実際の加工の手順（4つのパス）を Render Graph に書き込む部分 
+    class BlurPass : ScriptableRenderPass
     {
-        
-    }
+        public static readonly int BlurAmountId = Shader.PropertyToID("_BlurAmount");
+        static readonly int BlurTexelId = Shader.PropertyToID("_BlurTexel");
+        static readonly int BlurRadiusId = Shader.PropertyToID("_BlurRadius");
+        static readonly int BlurTexId = Shader.PropertyToID("_BlurTex");
 
-    class BlurRendererFeaturePass : ScriptableRenderPass
-    {
-        readonly BlurRendererFeatureSettings settings;
+        // シェーダーの Pass の番号（上から 0, 1, 2, 3）
+        const int PassDownsample = 0;
+        const int PassHorizontal = 1;
+        const int PassVertical = 2;
+        const int PassComposite = 3;
 
-        public BlurRendererFeaturePass(BlurRendererFeatureSettings settings)
-        {
-            this.settings = settings;
-        }
+        Material material;
+        int downsample;
+        float radius;
 
-        // This class stores the data needed by the RenderGraph pass.
-        // It is passed as a parameter to the delegate function that executes the RenderGraph pass.
+        // 1つのパスで使うデータをまとめる入れ物
         private class PassData
         {
-            
+            public TextureHandle source;
+            public TextureHandle blurred;
+            public Material material;
+            public int passIndex;
         }
 
-        // This static method is passed as the RenderFunc delegate to the RenderGraph render pass.
-        // It is used to execute draw commands.
-        static void ExecutePass(PassData data, RasterGraphContext context)
+        public void Setup(Material material, int downsample, float radius)
         {
-            
+           this.material = material;
+           this.downsample = downsample;
+           this.radius = radius;    
         }
 
-        // RecordRenderGraph is where the RenderGraph handle can be accessed, through which render passes can be added to the graph.
-        // FrameData is a context container through which URP resources can be accessed and managed.
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
-            const string passName = "Render Custom Pass";
+            UniversalResourceData resourceDate = frameData.Get<UniversalResourceData>();
+            if(resourceDate.isActiveTargetBackBuffer) return;
 
-            // This adds a raster render pass to the graph, specifying the name and the data type that will be passed to the ExecutePass function.
-            using (var builder = renderGraph.AddRasterRenderPass<PassData>(passName, out var passData))
+            // 1. カメラが描いた絵
+            TextureHandle source = resourceDate.activeColorTexture;
+
+            // 2. 結果を入れる絵（カメラと同じ大きさ）を用意する
+            TextureDesc fullDesc = renderGraph.GetTextureDesc(source);
+            fullDesc.name = "BlurResult";
+            fullDesc.clearBuffer = false;
+            fullDesc.msaaSamples = MSAASamples.None;
+            TextureHandle result = renderGraph.CreateTexture(fullDesc);
+
+            // 3. 縮めた絵を2枚用意する（横ぼかしと縦ぼかしで交互に使う）
+            TextureDesc smallDesc = fullDesc;
+            smallDesc.sizeMode = TextureSizeMode.Explicit;
+            smallDesc.width = Mathf.Max(1, fullDesc.width / downsample);
+            smallDesc.height = Mathf.Max(1, fullDesc.height / downsample);
+            smallDesc.name = "BlurSmallA";
+
+            TextureHandle smallA = renderGraph.CreateTexture(smallDesc);
+            smallDesc.name = "BlurSmallB";
+
+            TextureHandle smallB = renderGraph.CreateTexture(smallDesc);
+
+            // 4. シェーダーに値を渡す
+            material.SetVector(BlurTexelId,new Vector4(1f/smallDesc.width,
+                               1f/smallDesc.height,0,0));
+
+            material.SetFloat(BlurRadiusId,radius);
+
+            // 5. パス1〜3：縮める → 横にぼかす → 縦にぼかす  
+            AddBlitPass(renderGraph,"Blur Downsample", source, smallA,
+                        PassDownsample);
+            
+            AddBlitPass(renderGraph, "Blur Horizontal", smallA, smallB, 
+                         PassHorizontal);
+
+            AddBlitPass(renderGraph, "Blur Vertical",smallB,smallA,
+                        PassVertical);
+
+            // 6. パス4：元の絵とぼけた絵を混ぜて、result に描く
+            using (var builder = renderGraph.AddRasterRenderPass<PassData>
+                                             ("Blur Composite", out var data))
             {
-                // Use this scope to set the required inputs and outputs of the pass and to
-                // setup the passData with the required properties needed at pass execution time.
+                data.source = source;
+                data.blurred = smallA;
+                data.material = material;
+                data.passIndex = PassComposite;
 
-                // Make use of frameData to access resources and camera data through the dedicated containers.
-                // Eg:
-                // UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
-                UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
+                builder.UseTexture(source);
+                builder.UseTexture(smallA);
+                builder.SetRenderAttachment(result, 0);
 
-                // Setup pass inputs and outputs through the builder interface.
-                // Eg:
-                // builder.UseTexture(sourceTexture);
-                // TextureHandle destination = UniversalRenderer.CreateRenderGraphTexture(renderGraph, cameraData.cameraTargetDescriptor, "Destination Texture", false);
-
-                // This sets the render target of the pass to the active color texture. Change it to your own render target as needed.
-                builder.SetRenderAttachment(resourceData.activeColorTexture, 0);
-
-                // Assigns the ExecutePass function to the render pass delegate. This will be called by the render graph when executing the pass.
-                builder.SetRenderFunc((PassData data, RasterGraphContext context) => ExecutePass(data, context));
+                builder.SetRenderFunc((PassData d, RasterGraphContext context) =>
+                {
+                    RTHandle blurredRT =d.blurred; 
+                    d.material.SetTexture(BlurTexId,blurredRT);
+                    Blitter.BlitTexture(context.cmd,d.source,
+                               new Vector4(1,1,0,0), d.material, d.passIndex);
+                });
             }
+
+            // 7. これ以降は result を「カメラの絵」として使ってもらう
+            resourceDate.cameraColor = result;
+        }
+
+        // 「source の絵を、material の passIndex 番のパスで、destination に描く」を登録する
+        void AddBlitPass(RenderGraph renderGraph, string passName, TextureHandle source
+                         ,TextureHandle destination, int passIndex)
+        {
+           using(var builder = renderGraph.AddRasterRenderPass<PassData>(passName,
+                                  out var data))
+            {
+                data.source = source;
+                data.material = material;
+                data.passIndex = passIndex;
+
+                builder.UseTexture(source);
+                builder.SetRenderAttachment(destination,0);
+
+                builder.SetRenderFunc((PassData d, RasterGraphContext context) =>
+                {
+                    Blitter.BlitTexture(context.cmd, d.source,
+                                    new Vector4(1,1,0,0),d.material,d.passIndex); 
+                });
+            } 
         }
     }
 }
