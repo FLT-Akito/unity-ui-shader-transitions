@@ -53,9 +53,13 @@ public class ScreenTransition : MonoBehaviour
         while(time < duration)
         {
             if(instance != null) instance.SetFloat(ProgressID, time /duration);
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             await UniTask.Yield();
         }
+
+  　　　// 最後に必ず 1 にして、終わりの絵を1フレーム見せる   ← 追加
+         if(instance != null) instance.SetFloat(ProgressID, 1);
+         await UniTask.Yield();
 
         // 5. 重ねた絵を消して片付ける
         overlay.gameObject.SetActive(false);

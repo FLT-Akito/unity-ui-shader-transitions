@@ -35,7 +35,7 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
         image.material = material;
 
         //光用の Image のマテリアルも複製する
-        if(glowMaterial != null)
+        if(glowImage != null)
         {
             glowMaterial = new Material(glowImage.material);
             glowImage.material = glowMaterial;
@@ -48,7 +48,7 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
     }
 
     // ボタンの大きさが変わったときに Unity が呼ぶ
-    void OectTransformDimensionsChange()
+    void OnRectTransformDimensionsChange()
     {
         if(material != null) UpdateSize();
     }
@@ -70,8 +70,8 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
     void Update()
     {
         // 今の値を、目指す値に少しずつ近づける
-        hover = Mathf.MoveTowards(hover, hoverTarget, hoverSpeed * Time.deltaTime);
-        press = Mathf.MoveTowards(press, 0f, Time.deltaTime / pressFadeTime);
+        hover = Mathf.MoveTowards(hover, hoverTarget, hoverSpeed * Time.unscaledDeltaTime);
+        press = Mathf.MoveTowards(press, 0f, Time.unscaledDeltaTime / pressFadeTime);
 
         material.SetFloat(HoverID,hover);
         material.SetFloat(PressID,press);

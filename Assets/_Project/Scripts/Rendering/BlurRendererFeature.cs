@@ -37,6 +37,7 @@ public class BlurRendererFeature : ScriptableRendererFeature
         static readonly int BlurTexelId = Shader.PropertyToID("_BlurTexel");
         static readonly int BlurRadiusId = Shader.PropertyToID("_BlurRadius");
         static readonly int BlurTexId = Shader.PropertyToID("_BlurTex");
+        static readonly int SourceTexelId = Shader.PropertyToID("_SourceTexel");
 
         // シェーダーの Pass の番号（上から 0, 1, 2, 3）
         const int PassDownsample = 0;
@@ -96,6 +97,10 @@ public class BlurRendererFeature : ScriptableRendererFeature
                                1f/smallDesc.height,0,0));
 
             material.SetFloat(BlurRadiusId,radius);
+
+            // 元の絵の 1 ピクセルの大きさ（Downsample パスで使う）            
+            material.SetVector(SourceTexelId,new Vector4(1f/fullDesc.width,  
+                               1f/fullDesc.height,0,0)); 
 
             // 5. パス1〜3：縮める → 横にぼかす → 縦にぼかす  
             AddBlitPass(renderGraph,"Blur Downsample", source, smallA,
