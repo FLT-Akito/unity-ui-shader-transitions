@@ -112,7 +112,7 @@ public class GlowButton : MonoBehaviour, IPointerEnterHandler,
         if (glowMaterial != null) Destroy(glowMaterial);
     }
 
-    void Onisable()
+    void OnDisable()
     {
         hover = 0f;
         hoverTarget = 0f;
