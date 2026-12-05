@@ -95,7 +95,52 @@ Shader "Portfolio/UIBackground"
               float _Horizon;
               float _Speed;
 
-              // ===== ここにパート2（ノイズ関数）を入れる =====
+              float hash21(float2 p)
+              {
+                  p = frac(p * float2(123.34, 456.21));
+                  p += dot(p, p + 45.32);
+                  return frac(p.x * p.y);
+              }
+
+              float2 hash22(float2 p)
+              {
+                float n = hash21(p);
+                return float2(n, hash21(p + n + 17.17));
+              }
+
+              float vnoise(float2 p)
+              {
+                 float2 i = floor(p);
+                 float2 f = frac(p);
+                 
+                 float2 u = f * f * (3.0 -2.0 * f); //エルミート補間
+             
+                 // マスの 4つの角のでたらめな数
+                 float a = hash21(i);                        // 左下
+                 float b = hash21(i + float2(1.0, 0.0));     // 右下
+                 float c = hash21(i + float2(0.0,1.0));      // 左上
+                 float d = hash21(i + float2(1.0,1.0));      // 右上
+
+                 // 下の辺で横に混ぜる → 上の辺で横に混ぜる → その 2つを縦に混ぜる
+                 return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+
+              }
+              
+              // 細かさの違うノイズを 5枚重ねる（雲のような模様になる）
+              float fbm(float2 p)
+              {
+                 float v = 0.0;  // 合計
+                 float a = 0.5;  // 今の 1枚の強さ
+
+                 for(int k = 0; k < 5; k++)
+                 {
+                    v += a * vnoise(p);                // 1枚足す
+                    p = p * 2.03 + float2(1.7, 9.2);   // 次の1枚は約2倍細かく場所もずらす
+                    a *= 0.5;                          // 次の1枚は強さを半分に
+                 }
+
+                 return v;
+              }
 
               v2f vert(appdata_t v)
               {
@@ -144,15 +189,76 @@ Shader "Portfolio/UIBackground"
 
                 // ----- 1. 下地のグラデーション 
                 float3 col = lerp(float3(0.02,0.03,0.06), float3(0.05,0.07,0.13),uv.y);
+                
+                // ----- 2. 星雲（青）-----
+                float blue = fbm(p * 1.4 + float2(t * 0.02, -t * 0.01));
+                col += float3(0.08, 0.16, 0.28) * blue * blue * 2.2;
 
-                // ===== ここにパート3（星雲・星・グリッド・ビネット）を入れる =====
+                // ----- 3. 星雲（オレンジ）-----
+                float orange = fbm(p * 2.1 - float2(t * 0.015, 0.0) + 5.0);
+                col += float3(0.30, 0.12, 0.06) * orange * orange * orange * 2.5;
+                
+                // ----- 4. 星 -----
+                float2 sp = p * 70.0;   // 画面を細かいマス目に区切った座標
+                float2 si = floor(sp);
+                float h = hash21(si);
+                
+                if(h > 0.982)
+                {
+                    // 星の位置をマスの真ん中から少しずらす（−0.5〜0.5）
+                    float2 o = hash22(si + 7.0) - 0.5;
 
-                // 色味をつける（戦闘画面では赤くする）
-                col *= _Tint.rgb;
+                    // このピクセルから星の中心までの距離
+                    float d = length(frac(sp) - 0.5 - o * 0.5); //-0.25 ~ 0.25
+
+                    // 瞬き（0〜1 をゆっくり行ったり来たりする）
+                    float twinkle = 0.5 + 0.5 * sin(t * 2.0 + h * 80.0);
+
+                    // 中心に近いほど明るい、白っぽい点を足す
+                    col += float3(0.9, 0.95, 1.0) * smoothstep(0.15, 0.0, d) * twinkle;
+                }
+
+                // ----- 5. 奥へ流れるグリッド（床）-----
+                float horizon = -0.08 + _Horizon; // 地平線の高さ（画面の真ん中より少し下）
+
+                // 地平線より下のピクセルだけ、床を描く
+                if(p.y < horizon)
+                {
+                    // このピクセルに写っている床が、どれだけ奥にあるか
+                    float z = 0.35 / (horizon - p.y);
+
+                    // 床の上の座標（横、奥行き）。奥行きに時間を足して、床を流す
+                    float2 g = float2(p.x * z, z + t * 0.8);
+                    
+                    // 一番近い線までの距離（0 = 線の上）
+                    float2 gf = abs(frac(g) - 0.5);
+                    float toLine = min(gf.x, gf.y);
+
+                    // 線の太さ（奥ほど太くして、細くなりすぎないようにする）
+                    float lw = min(0.003 * z * z + 0.015, 0.5);
+                   
+                    // 線の上なら 1、離れると 0。奥ほど暗くする
+                    float gridLine = (1.0 - smoothstep(lw * 0.5, lw, toLine))
+                                     * exp(-z * 0.10);
+
+                    col += float3(0.2, 0.6, 0.9) * gridLine * 0.6;
+                }
+
+                // ----- 6. 地平線の光 -----
+                col += float3(0.3, 0.5, 0.9) * exp(-abs(p.y - horizon) * 25.0) * 0.35;
+
+                // ----- 7. ビネット（画面の端を暗くする）----- 
+                col *= smoothstep(1.35, 0.2, length(p));
 
                 #ifndef UNITY_COLORSPACE_GAMMA
                 col = GammaToLinearSpace(col);
                 #endif
+                
+                // 色味をつける（戦闘画面では赤くする）
+                // ※ Unity が Tint を Linear に変換してから渡してくるので、変換の後に掛ける
+                col *= _Tint.rgb;
+
+              
                 
                 half4 color = half4(col, 1.0) * IN.color;
 
