@@ -112,8 +112,13 @@
            {
               half4 sharp = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, input.texcoord);
               half4 blurred = SAMPLE_TEXTURE2D_X(_BlurTex, sampler_LinearClamp, input.texcoord);
+              
+              // ぼかし具合に合わせて、くっきりした絵とぼけた絵を混ぜる
+              half4 color = lerp(sharp, blurred, _BlurAmount);
 
-              return lerp(sharp,blurred,_BlurAmount);
+              // ぼかし具合に合わせて少し暗くする（一番ぼけたときに 60% の明るさ）
+              color.rgb *= lerp(1.0, 0.6, _BlurAmount);
+              return color;
            }
            ENDHLSL
         }
