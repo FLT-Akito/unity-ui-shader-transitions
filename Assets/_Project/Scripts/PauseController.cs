@@ -20,7 +20,10 @@ public class PauseController : MonoBehaviour
     [SerializeField] Button titleButton;          
 
     [Header("設定パネル")]
-    [SerializeField] GameObject settingsPanel;   
+    [SerializeField] GameObject settingsPanel;
+
+    [Header("終了確認ダイアログ")]
+    [SerializeField] GameObject quitDialogRoot;
 
     [Header("演出")]
     [SerializeField] float duration = 0.6f;       
@@ -53,8 +56,9 @@ public class PauseController : MonoBehaviour
         if (!gameplayScreen.activeInHierarchy) return;
 
         if(settingsPanel.activeSelf) return;
-
-        if(isOpen)
+        if (quitDialogRoot.activeSelf) return;
+        
+        if (isOpen)
         {
             Close().Forget();
         }

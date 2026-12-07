@@ -16,14 +16,11 @@ public class MenuController : MonoBehaviour
     [SerializeField] Button dissolveButton;
     [SerializeField] Button stageBackButton;
     [SerializeField] Button powerOffButton;
-    [SerializeField] Button restartButton;
     [SerializeField] Button blurButton;
     [SerializeField] Button gameplayBackButton;
 
     [Header("マテリアル")]
     [SerializeField] Material dissolveMaterial;
-    [SerializeField] Material powerOffMaterial;
-    [SerializeField] Material powerOnMaterial;
     
     void Start()
     {
@@ -38,11 +35,8 @@ public class MenuController : MonoBehaviour
         stageBackButton.onClick.AddListener(() => Switch(stageSelectScreen,menuScreen,
                                                          dissolveMaterial,1.2f));
 
-        powerOffButton.onClick.AddListener(() => Switch(menuScreen,powerOffScreen,
-                                                        powerOffMaterial,1.2f));
-
-        restartButton.onClick.AddListener(() => Switch(powerOffScreen,menuScreen,
-                                                       powerOnMaterial, 1.2f));
+        powerOffButton.onClick.AddListener(() => Switch(menuScreen, gameplayScreen,
+                                                        dissolveMaterial, 1.2f));
 
         blurButton.onClick.AddListener(() => Switch(menuScreen, gameplayScreen,
                                              dissolveMaterial, 1.2f));
