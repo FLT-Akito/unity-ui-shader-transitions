@@ -2894,7 +2894,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 139.99998, y: 60}
+  m_AnchoredPosition: {x: 140, y: 60}
   m_SizeDelta: {x: 200, y: 64}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &529110391
@@ -11043,6 +11043,7 @@ GameObject:
   - component: {fileID: 1814890435}
   - component: {fileID: 1814890434}
   - component: {fileID: 1814890436}
+  - component: {fileID: 1814890437}
   m_Layer: 0
   m_Name: System
   m_TagString: Untagged
@@ -11182,6 +11183,27 @@ MonoBehaviour:
   powerOffMaterial: {fileID: 2100000, guid: 74e78cee25b28f64fa0df629f8c41b0e, type: 2}
   powerOnMaterial: {fileID: 2100000, guid: 11b2d74edf91b2249a2a39141610e5c6, type: 2}
   duration: 1.2
+--- !u!114 &1814890437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1814890430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627add226cc85354ca6fa7eb215619a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDiscardController
+  transition: {fileID: 1814890432}
+  itemCard: {fileID: 32410032}
+  emptyLabel: {fileID: 1664592712}
+  discardButton: {fileID: 397063778}
+  restockButton: {fileID: 206055134}
+  backButton: {fileID: 529110391}
+  partialOverlay: {fileID: 1945761093}
+  dissolveMaterial: {fileID: 2100000, guid: 957e372f5fef5fd45936f3bac1225660, type: 2}
+  duration: 1.6
 --- !u!1 &1842451728
 GameObject:
   m_ObjectHideFlags: 0
