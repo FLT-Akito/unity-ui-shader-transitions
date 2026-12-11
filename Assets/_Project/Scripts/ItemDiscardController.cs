@@ -28,7 +28,8 @@ public class ItemDiscardController : MonoBehaviour
     void Start()
     {
         partialOverlay.gameObject.SetActive(false);
-
+        Restock();
+        
         discardButton.onClick.AddListener(() => DiscardAsync().Forget());
         restockButton.onClick.AddListener(Restock);
     }
