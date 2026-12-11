@@ -22,23 +22,30 @@ public class ScreenTransition : MonoBehaviour
         : new Rect(0,0,1,1);
     }
 
+    // 今の画面を撮って返す
+    public async UniTask<RenderTexture> CaptureAsync()
+    {
+       await UniTask.WaitForEndOfFrame(this);
+
+        //画面と同じ大きさの RenderTexture を用意する
+        if (snapshot == null || snapshot.width != Screen.width ||
+        snapshot.height != Screen.height)
+        {
+            if (snapshot != null) snapshot.Release();
+            snapshot = new RenderTexture(Screen.width, Screen.height, 0);
+        }
+
+        //今の画面を snapshot に写す
+        ScreenCapture.CaptureScreenshotIntoRenderTexture(snapshot);
+        return snapshot;
+    }
+
     public async UniTask Play(Material material, float duration, Action switchScreen)
     {
         if(isPlaying) return;
         isPlaying = true;
 
-        // 1. このフレームの描画が終わるまで待つ
-        await UniTask.WaitForEndOfFrame(this);
-
-        // 2. 今の画面を RenderTexture に撮る
-        if(snapshot == null || snapshot.width != Screen.width ||
-           snapshot.height != Screen.height)
-        {
-            if(snapshot != null) snapshot.Release();
-            snapshot = new RenderTexture(Screen.width,Screen.height,0);
-        }
-
-        ScreenCapture.CaptureScreenshotIntoRenderTexture(snapshot);
+        await CaptureAsync();
 
         // 3. 次の画面に切り替える
         switchScreen();

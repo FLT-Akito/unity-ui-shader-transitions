@@ -11,6 +11,10 @@ Shader "Portfolio/UIDissolve"
         _EdgeWidth ("Edge Width", Range(0.01, 0.3)) = 0.08
         _GlowColor ("Glow Color", Color) = (0.35,0.82,1,1)
 
+        _DirWeight ("Direction Weight", Range(0,1)) = 0.3
+        _NoiseScale ("Noise Scale", Float) = 1
+        _SrcRect ("Source Rect", Vector) = (0,0,1,1) //(x,y)は座標、(z,w)幅と高さ
+
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -96,6 +100,9 @@ Shader "Portfolio/UIDissolve"
             float _Progress;
             float _EdgeWidth;
             fixed4 _GlowColor;
+            float _DirWeight;
+            float _NoiseScale;
+            float4 _SrcRect;
 
 
             v2f vert(appdata_t v)
@@ -134,23 +141,33 @@ Shader "Portfolio/UIDissolve"
                 const half alphaPrecision = half(0xff);
                 const half invAlphaPrecision = half(1.0/alphaPrecision);
                 IN.color.a = round(IN.color.a * alphaPrecision)*invAlphaPrecision;
+                
+                float2 uv = IN.texcoord;
 
-                half4 color = IN.color * (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd);
+                // 0. _MainTex のうち、_SrcRect の範囲だけを読む
+                float2 srcUV = _SrcRect.xy + uv * _SrcRect.zw;
+                half4 color = IN.color * (tex2D(_MainTex, srcUV) + _TextureSampleAdd);
 
                  // 1. このピクセルのノイズの値（0〜1）を取る
-                 float n = tex2D(_NoiseTex, IN.texcoord).r;
+                 float n = tex2D(_NoiseTex, uv * _NoiseScale).r;
                  
-                // 2. 進み具合を、境目の幅の分だけ広げる
-                float p = _Progress * (1.0 + _EdgeWidth) - _EdgeWidth;
+                 // 2. 上ほど早く消えるように、縦の位置を混ぜる
+                 n = lerp(n, 1.0 - uv.y, _DirWeight);
 
-                // 3. ノイズが進み具合より小さいピクセルは消す
-                clip(n-p);
+                 // 3. 進み具合から、消すしきい値を決める
+                float p = lerp(-_EdgeWidth - 0.01, 1.01, _Progress);
 
-                // 4. 消える境目に近いほど 1 にする
-                float rim = 1.0 - saturate((n-p) / _EdgeWidth);
+                // 4. しきい値より小さいピクセルは消す
+                float e = n - p;
+                clip(e);
 
-                 // 5. 境目を光らせる
-                 color.rgb += _GlowColor * rim * 2.0;
+                // 5. しきい値に近いほど 1 にする（光る強さ）
+                float g = 1.0 - smoothstep(0.0, _EdgeWidth, e);
+
+                // 6. 縁を光らせる（元の色を光の色に寄せてから、さらに光を足す）
+                color.rgb = lerp(color.rgb, _GlowColor.rgb, g * 0.85) +
+                             _GlowColor.rgb * g * g * 1.5;
+
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);
                 color.a *= m.x * m.y;
