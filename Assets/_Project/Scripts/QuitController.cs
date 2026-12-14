@@ -37,7 +37,7 @@ public class QuitController : MonoBehaviour
     }
 
     // 確認ダイアログを開く
-    void OpenDialog()
+    public void OpenDialog()
     {
         quitDialogRoot.SetActive(true);
         EventSystem.current.SetSelectedGameObject(cancelButton.gameObject);
