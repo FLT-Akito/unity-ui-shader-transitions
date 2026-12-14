@@ -24,7 +24,9 @@ public class QuitController : MonoBehaviour
     [Header("演出")]
     [SerializeField] Material powerOffMaterial;   
     [SerializeField] Material powerOnMaterial;    
-    [SerializeField] float duration = 1.2f;       
+    [SerializeField] float duration = 1.2f;
+
+    static readonly int AspectID = Shader.PropertyToID("_Aspect");
 
     void Start()
     {
@@ -57,8 +59,14 @@ public class QuitController : MonoBehaviour
         {
            CloseDialog();
            gameplayScreen.SetActive(false);
-           powerOffScreen.SetActive(true); 
+           powerOffScreen.SetActive(true);
 
+        },
+        (material, t) =>
+        {
+            // 画面の横÷縦（中心の点を丸くするのに使う）
+            material.SetFloat(AspectID,
+                (float)Screen.width / (float)Screen.height);
         }).Forget();
     }
 
@@ -69,6 +77,12 @@ public class QuitController : MonoBehaviour
        {
            powerOffScreen.SetActive(false);
            menuScreen.SetActive(true);
+       },
+       (material, t) =>
+       {
+           // 画面の横÷縦（中心の点を丸くするのに使う）
+           material.SetFloat(AspectID,
+               (float)Screen.width / (float)Screen.height);
        }).Forget();
     }
 }

@@ -11,6 +11,7 @@ Shader "Portfolio/UIShatter"
        _CrackColor ("Crack Color", Color) = (0.85, 0.95, 1, 1)
        _ImpactColor ("Impact Color", Color) = (0.6, 0.8, 1, 1)
        _Gravity ("Gravity", Vector) = (0, 1, 0, 0)
+       _RimColor ("Rim Color", Color) = (0.7, 0.85, 1, 1)   // 落ちる破片のふちの光の色
     }
 
     SubShader
@@ -57,6 +58,7 @@ Shader "Portfolio/UIShatter"
             fixed4 _CrackColor;
             fixed4 _ImpactColor;
             float4 _Gravity;
+            fixed4 _RimColor;
 
               // 位置から 0〜1 の乱数を作る（同じ位置なら毎回同じ値）
             float Hash21(float2 p)
@@ -249,7 +251,7 @@ Shader "Portfolio/UIShatter"
 
                     // 破片の縁を光らせる
                     float rim = 1.0 - smoothstep(0.0, 0.05, CellEdge(Q));
-                    shardColor += _CrackColor.rgb * rim * 0.6;
+                    shardColor += _RimColor.rgb * rim * 0.6;
 
                       // 最後の方で消えていく（破片ごとに少しずらす）
                       float fade = 1.0 - smoothstep(0.55, 1.0, breakProgress +

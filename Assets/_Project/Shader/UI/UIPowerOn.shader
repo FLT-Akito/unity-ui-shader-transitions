@@ -7,6 +7,7 @@ Shader "Portfolio/UIPowerOn"
         _Color ("Tint", Color) = (1,1,1,1)
 
         _Progress ("Progress", Range(0,1)) = 0
+        _Aspect ("Aspect", Float) = 1.78        // 画面の横÷縦（C# が毎フレーム上書きする）
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -90,6 +91,7 @@ Shader "Portfolio/UIPowerOn"
             
             //（Properties と同じ名前の変数を用意する）
             float _Progress;
+            float _Aspect;      // 画面の横÷縦
 
             v2f vert(appdata_t v)
             {
@@ -125,23 +127,40 @@ Shader "Portfolio/UIPowerOn"
             {
                 float t = _Progress;
 
-                float stepX = saturate(t / 0.3);          // 0〜0.3：縦に伸びる
-                float stepY = saturate((t - 0.3) / 0.5);  // 0.3〜0.8：横に伸る           
-                
-                float scaleX = lerp(0.02,1.0,stepX);
-                float scaleY = lerp(0.015,1.0,stepY);
+                float stepX = smoothstep(0.0, 0.3, t);    // 0〜0.3：点が横に伸びて横線になる
+                float stepY = smoothstep(0.3, 0.8, t);    // 0.3〜0.8：横線が縦に伸びて画面になる
 
-                float2 uv = (IN.texcoord - 0.5) / float2(scaleX,scaleY) + 0.5;
+                // 始まりの点・横線の太さは、UIPowerOff の最後と同じにする
+                float scaleX = lerp(0.002, 1.0, stepX);
+                float scaleY = lerp(0.004, 1.0, stepY);
+
+                float2 c = IN.texcoord - 0.5;
+                float2 uv = c / float2(scaleX, scaleY) + 0.5;
 
                 float inside = step(0.0, uv.x) * step(uv.x, 1.0)
                              * step(0.0, uv.y) * step(uv.y, 1.0);
 
-                float white = lerp(1.0, 0.0, stepY);
+                // UIPowerOff の stepY・stepX を逆にしたもの（横線の強さ・点の強さ）
+                float lineAmount = 1.0 - stepY;
+                float dotAmount = 1.0 - stepX;
 
+                // 開いた穴：青白く焼けた色から、透明（後ろのメニューが見える）に変わる
+                float white = lineAmount;
                 fixed4 curtain = fixed4(0,0,0,1);
-                fixed4 hole = fixed4(white,white,white,white);
+                fixed4 hole = fixed4(half3(0.9, 0.97, 1.0) * white * (1.0 + lineAmount * 1.2), white);
 
-                return lerp(curtain, hole, inside);
+                fixed4 color = lerp(curtain, hole, inside);
+
+                // 横線の光・中心の点の光（UIPowerOff と同じ式）
+                float glowY = exp(-abs(c.y) * lerp(300.0, 60.0, lineAmount)) * lineAmount;
+                float glowX = 1.0 - smoothstep(scaleX * 0.5, scaleX * 0.5 + 0.05, abs(c.x));
+                float dotGlow = exp(-length(c * float2(_Aspect, 1.0)) * 40.0) * dotAmount;
+                color.rgb += half3(0.5, 0.8, 1.0) * (glowY * glowX * 0.8 + dotGlow * 1.5);
+
+                // 走査線（UIPowerOff と同じ）
+                color.rgb *= 1.0 - lineAmount * 0.08 * (0.5 + 0.5 * sin(IN.vertex.y * 3.14159));
+
+                return color;
             }
         ENDCG
         }
