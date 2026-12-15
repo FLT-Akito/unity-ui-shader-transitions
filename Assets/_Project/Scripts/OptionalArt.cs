@@ -7,7 +7,7 @@ public class OptionalArt : MonoBehaviour
     [SerializeField] Sprite swordSprite;
     [SerializeField] GameObject droneModel;                    
     [SerializeField] GameObject pilotModel;                     
-    [SerializeField] RuntimeAnimatorController pilotAnimator;   
+    [SerializeField] RuntimeAnimatorController pilotAnimator;
 
     [Header("切り替える場所")]
     [SerializeField] Image itemIcon;
@@ -41,10 +41,13 @@ public class OptionalArt : MonoBehaviour
     {
         ApplySword();
 
-        drone = ShowModel(droneModel,droneSpawn,droneModelView,droneShape);
+        drone = ShowModel(droneModel, droneSpawn, 
+                          droneModelView, droneShape);
+
         if (drone != null) ShowBattleDrones();
 
-        pilot = ShowModel(pilotModel, pilotSpawn, pilotModelView, pilotShape);
+        pilot = ShowModel(pilotModel, pilotSpawn, 
+                          pilotModelView, pilotShape);
 
         if (pilot != null)
         {
@@ -87,6 +90,7 @@ public class OptionalArt : MonoBehaviour
     {
         GameObject instance = Instantiate(model, spawn);
         SetLayer(instance, LayerMask.NameToLayer("UIModel"));
+
         return instance;
     }
 
