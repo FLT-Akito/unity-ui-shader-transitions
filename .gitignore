@@ -138,3 +138,11 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 .vscode/
+
+# Asset Store の素材（再配布できないので、リポジトリに入れない）
+/Assets/Flat RPG Icon Pack 1 Weapons/
+/Assets/Flat RPG Icon Pack 1 Weapons.meta
+/Assets/scifi-drone/
+/Assets/scifi-drone.meta
+/Assets/Jammo-Character/
+/Assets/Jammo-Character.meta
