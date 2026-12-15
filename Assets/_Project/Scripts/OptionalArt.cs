@@ -29,6 +29,8 @@ public class OptionalArt : MonoBehaviour
     [SerializeField] GameObject pilotCamera;                  
     [SerializeField] GameObject pilotModelView;               
     [SerializeField] Image pilotShape;
+    [SerializeField] GameObject pilotBackCamera;
+    [SerializeField] GameObject pilotBackView;
 
     [Header("モデルを写す画面")]                              
     [SerializeField] GameObject fieldScreen;                  
@@ -52,6 +54,7 @@ public class OptionalArt : MonoBehaviour
         if (pilot != null)
         {
             pilot.GetComponent<Animator>().runtimeAnimatorController = pilotAnimator;
+            pilotBackView.SetActive(true);
         }
     }
 
@@ -63,6 +66,7 @@ public class OptionalArt : MonoBehaviour
         droneCamera.SetActive(drone != null && isField);
         battleDroneCamera.SetActive(drone != null && isBattle);
         pilotCamera.SetActive(pilot != null && isField);
+        pilotBackCamera.SetActive(pilot != null && isBattle);
     }
 
     void ApplySword()
