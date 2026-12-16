@@ -48,6 +48,9 @@ public class HubPreview : MonoBehaviour
     {
         if(menu.Current != shown) Show(menu.Current);
 
+        // 終了確認が出ている間は、最初の画像で止める
+        if(menu.IsStopped) time = 0;
+
         Effect effect = effects[shown];
 
         float start = wait + (effect.mark != null ? markTime : 0);

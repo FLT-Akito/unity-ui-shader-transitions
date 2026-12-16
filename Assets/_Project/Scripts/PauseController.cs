@@ -9,7 +9,7 @@ public class PauseController : MonoBehaviour
 {
     [Header("ゲーム画面")]
     [SerializeField] GameObject gameplayScreen;   
-    [SerializeField] Button pauseButton;          // GameplayScreen/PauseButton
+    [SerializeField] ScreenTransition transition;
 
     [Header("ポーズメニュー")]
     [SerializeField] GameObject pauseRoot;        
@@ -41,7 +41,6 @@ public class PauseController : MonoBehaviour
         Apply(0f);
         pauseRoot.SetActive(false);
 
-        pauseButton.onClick.AddListener(() => Open().Forget());
         resumeButton.onClick.AddListener(() => Close().Forget());
         titleButton.onClick.AddListener(() => BackToTitle().Forget());
     }
@@ -54,6 +53,9 @@ public class PauseController : MonoBehaviour
 
         // ゲーム画面が出ていないときはポーズしない
         if (!gameplayScreen.activeInHierarchy) return;
+
+        // 画面の切り替え中はポーズしない
+        if (transition.IsPlaying) return;
 
         if(settingsPanel.activeSelf) return;
         if (quitDialogRoot.activeSelf) return;
@@ -76,11 +78,9 @@ public class PauseController : MonoBehaviour
 
         Time.timeScale = 0f;  //時間を止める
         pauseRoot.SetActive(true);
+        panelGroup.interactable = true;
 
         await Play(0f, 1f);
-
-        // 「ゲームに戻る」を選択中にする（キーボードやパッドで操作できるように）
-       EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
     }
 
     // ポーズを閉じる
@@ -88,6 +88,8 @@ public class PauseController : MonoBehaviour
     {
         if (!isOpen || isPlaying) return;
 
+        // 閉じている途中のボタンを操作できなくして、選択も外す
+        panelGroup.interactable = false;
         EventSystem.current.SetSelectedGameObject(null);
 
         await Play(1f, 0f);
@@ -127,7 +129,7 @@ public class PauseController : MonoBehaviour
     void Apply(float amount)
     {
         Shader.SetGlobalFloat(BlurAmountId, amount);
-        dim.color = new Color(0f, 0f, 0f, 0.4f * amount);
+        dim.color = new Color(0f, 0f, 0f, 0.15f * amount);
         panel.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, amount);
         panelGroup.alpha = amount;
     }

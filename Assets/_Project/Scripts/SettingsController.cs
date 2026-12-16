@@ -1,5 +1,7 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class SettingsController : MonoBehaviour
@@ -11,6 +13,9 @@ public class SettingsController : MonoBehaviour
     [SerializeField] float duration = 0.4f;      // 演出の時間（秒）
     [SerializeField] float openX = -40f;         // 開いたときのパネルの位置
     [SerializeField] float closedX = 520f;       // 閉じたときのパネルの位置（画面の外）
+
+    [Header("キー操作")]
+    [SerializeField] CanvasGroup pauseGroup;     // PausePanel の Canvas Group
 
     bool isPlaying;
 
@@ -24,10 +29,26 @@ public class SettingsController : MonoBehaviour
         closeButton.onClick.AddListener(() => Play(1f, 0f).Forget());
     }
 
+    void Update()
+    {
+        if (Keyboard.current == null) return;
+        if (!panel.gameObject.activeSelf) return;
+
+        // パネルが出ているときは、Esc でも閉じる
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            Play(1f, 0f).Forget();
+        }
+    }
+
     async UniTask Play(float from, float to)
     {
         if(isPlaying) return;
         isPlaying = true;
+
+        // 後ろのポーズメニューを操作できなくして、選択も外す
+        pauseGroup.interactable = false;
+        EventSystem.current.SetSelectedGameObject(null);
 
         dim.gameObject.SetActive(true);
         panel.gameObject.SetActive(true);
@@ -46,7 +67,12 @@ public class SettingsController : MonoBehaviour
         {
             dim.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
+
+            // ポーズメニューを操作できるように戻して、「設定」を選ぶ
+            pauseGroup.interactable = true;
+            openButton.Select();
         }
+
         isPlaying = false;
     }
 

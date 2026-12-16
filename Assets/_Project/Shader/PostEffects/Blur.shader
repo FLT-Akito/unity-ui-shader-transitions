@@ -117,7 +117,7 @@
               half4 color = lerp(sharp, blurred, _BlurAmount);
 
               // ぼかし具合に合わせて少し暗くする（一番ぼけたときに 60% の明るさ）
-              color.rgb *= lerp(1.0, 0.6, _BlurAmount);
+              color.rgb *= lerp(1.0, 0.85, _BlurAmount);
               return color;
            }
            ENDHLSL

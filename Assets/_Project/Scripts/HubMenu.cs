@@ -19,6 +19,9 @@ public class HubMenu : MonoBehaviour
     [SerializeField] Color selectedRed = new Color32(200, 30, 30, 150);
     [SerializeField] Color selectedCyan = new Color32(0, 140, 160, 150);
 
+    [Header("終了確認")]
+    [SerializeField] QuitController quitController;
+
     const float restSplit = 2f;     // 普段のずれ
     const float stepTime = 0.04f;   // 1コマの長さ（秒）
 
@@ -36,6 +39,7 @@ public class HubMenu : MonoBehaviour
    
     int current;   
     public int Current => current;
+    public bool IsStopped => quitController.IsOpen;   // 終了確認が出ている間は止める
 
     string[] texts;
 
@@ -73,8 +77,12 @@ public class HubMenu : MonoBehaviour
 
     void Update()
     {
-        SelectByMouse();
-        FollowSelection();
+        if (!IsStopped)
+        {
+            SelectByMouse();
+            FollowSelection();
+        }
+
         MoveCursor();
         PlaySplit();
     }
@@ -113,7 +121,7 @@ public class HubMenu : MonoBehaviour
         buttons[current].Select();
     }
 
-    void Show(int index)
+    public void Show(int index)
     {
         current = index;
         splitTime = 0;

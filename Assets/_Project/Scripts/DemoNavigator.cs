@@ -12,7 +12,7 @@ public class DemoNavigator : MonoBehaviour
     [SerializeField] GameObject inventoryScreen;  // 1. ディゾルブ
     [SerializeField] GameObject fieldScreen;      // 2. ガラス割れ（割る前）
     [SerializeField] GameObject battleScreen;     // 2. ガラス割れ（割った後）
-    [SerializeField] GameObject gameplayScreen;   // 3. ブラー / 4. 電源オフ
+    [SerializeField] GameObject gameplayScreen;   // 3. ブラー
 
     [Header("ハブのボタン")]
     [SerializeField] Button dissolveButton;
@@ -20,15 +20,14 @@ public class DemoNavigator : MonoBehaviour
     [SerializeField] Button blurButton;
     [SerializeField] Button powerOffButton;
 
-    [Header("戻るボタン")]
-    [SerializeField] Button inventoryBackButton;
-    [SerializeField] Button gameplayBackButton;
-
     [Header("演出")]
     [SerializeField] float fadeDuration = 0.8f;   // 黒くなる＋戻る の合計（秒）
 
     [Header("電源オフのデモ")]
     [SerializeField] QuitController quitController;
+    [SerializeField] HubMenu hubMenu;
+
+    const int powerOffIndex = 3;   // ハブの項目の番号（上から 0, 1, 2, 3）
 
     
     void Start()
@@ -42,9 +41,6 @@ public class DemoNavigator : MonoBehaviour
         blurButton.onClick.AddListener(() => GoTo(gameplayScreen));
         powerOffButton.onClick.AddListener(GoToPowerOff);
 
-        // 各デモ → ハブ
-        inventoryBackButton.onClick.AddListener(BackToMenu);
-        gameplayBackButton.onClick.AddListener(BackToMenu);
     }
 
     // Update is called once per frame
@@ -54,6 +50,7 @@ public class DemoNavigator : MonoBehaviour
 
         // ハブが出ているときだけ、数字キーで移動する
         if (!menuScreen.activeSelf) return;
+        if (quitController.IsOpen) return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame) GoTo(inventoryScreen);
         else if (Keyboard.current.digit2Key.wasPressedThisFrame) GoTo(fieldScreen);
@@ -72,14 +69,13 @@ public class DemoNavigator : MonoBehaviour
         transition.PlayFade(fadeDuration, () => ShowOnly(to)).Forget();
     }
 
-    // 電源オフのデモへ: GameplayScreen に切り替えて、終了確認ダイアログを開いた状態にする
+    // 電源オフのデモ: ハブの上に、終了確認ダイアログを出す
     void GoToPowerOff()
     {
-        transition.PlayFade(fadeDuration, () =>
-        {
-            ShowOnly(gameplayScreen);
-            quitController.OpenDialog();
-        }).Forget();
+        if (transition.IsPlaying) return;
+
+        hubMenu.Show(powerOffIndex);
+        quitController.OpenDialog();
     }
 
     // target だけを表示して、ほかの画面は全部隠す

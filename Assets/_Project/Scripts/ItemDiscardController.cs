@@ -1,19 +1,22 @@
 using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class ItemDiscardController : MonoBehaviour
 {
     [SerializeField] ScreenTransition transition;
+    [SerializeField] DemoNavigator navigator;      // ハブに戻るときに使う
+    [SerializeField] GameObject inventoryScreen;
 
     [Header("アイテム")]
     [SerializeField] RectTransform itemCard;
     [SerializeField] GameObject emptyLabel;
 
-    [Header("ボタン")]
+    [Header("操作")]
     [SerializeField] Button discardButton;
-    [SerializeField] Button restockButton;
-    [SerializeField] Button backButton;
+    [SerializeField] TMP_Text actionLabel;   // スペースの説明の文字
 
     [Header("演出")]
     [SerializeField] RawImage partialOverlay;
@@ -31,7 +34,26 @@ public class ItemDiscardController : MonoBehaviour
         Restock();
         
         discardButton.onClick.AddListener(() => DiscardAsync().Forget());
-        restockButton.onClick.AddListener(Restock);
+    }
+
+    void Update()
+    {
+        if (Keyboard.current == null) return;
+        if (!inventoryScreen.activeInHierarchy) return;
+
+        // 演出やフェードの途中は、キーを受け付けない
+        if (isPlaying || transition.IsPlaying) return;
+
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            // アイテムがあれば捨てる。なければ元に戻す
+            if (itemCard.gameObject.activeSelf) DiscardAsync().Forget();
+            else Restock();
+        }
+        else if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            navigator.BackToMenu();
+        }
     }
 
     // アイテムを元に戻す
@@ -39,15 +61,14 @@ public class ItemDiscardController : MonoBehaviour
     {
         itemCard.gameObject.SetActive(true);
         emptyLabel.SetActive(false);
-        restockButton.gameObject.SetActive(false);
+        actionLabel.text = "捨てる";
     }
 
     // アイテムを捨てる
     async UniTask DiscardAsync()
     {
-        if (isPlaying) return;
+        if (isPlaying || transition.IsPlaying) return;
         isPlaying = true;
-        backButton.interactable = false;
 
         //今の画面をキャプチャする
         RenderTexture captured = await transition.CaptureAsync();
@@ -82,8 +103,7 @@ public class ItemDiscardController : MonoBehaviour
         Destroy(instance);
 
         emptyLabel.SetActive(true);
-        restockButton.gameObject.SetActive(true);
-        backButton.interactable = true;
+        actionLabel.text = "もう一度";
         isPlaying = false;
     }
 
