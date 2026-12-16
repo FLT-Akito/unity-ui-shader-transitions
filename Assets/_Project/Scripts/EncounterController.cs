@@ -1,18 +1,19 @@
 using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class EncounterController : MonoBehaviour
 {
     [SerializeField] ScreenTransition transition;
+    [SerializeField] DemoNavigator navigator;   // ハブに戻るときに使う
 
     [Header("画面")]
     [SerializeField] GameObject fieldScreen;
     [SerializeField] GameObject battleScreen;
 
     [Header("遭遇")]
-    [SerializeField] Button encounterButton;
     [SerializeField] RectTransform encounterMark;
     [SerializeField] RectTransform pilot;
 
@@ -42,8 +43,29 @@ public class EncounterController : MonoBehaviour
         encounterMark.gameObject.SetActive(false);
         mainCamera = fieldCanvas.worldCamera;
         fieldCamera.enabled = false;
+    }
 
-        encounterButton.onClick.AddListener(() => EncounterAsync().Forget());
+    void Update()
+    {
+        if (Keyboard.current == null) return;
+
+        bool isField = fieldScreen.activeInHierarchy;
+        bool isBattle = battleScreen.activeInHierarchy;
+
+        // FieldScreen も BattleScreen も出ていないときは何もしない
+        if (!isField && !isBattle) return;
+
+        // フェードや演出の途中は、キーを受け付けない
+        if (isPlaying || transition.IsPlaying) return;
+
+        if (isField && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            EncounterAsync().Forget();
+        }
+        else if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            navigator.BackToMenu();
+        }
     }
 
     // 敵と遭遇したときの全体の流れ

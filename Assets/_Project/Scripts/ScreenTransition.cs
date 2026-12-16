@@ -6,15 +6,18 @@ using UnityEngine.UI;
 public class ScreenTransition : MonoBehaviour
 {
     [SerializeField] RawImage overlay;
+    [SerializeField] Image fadeOverlay;   // フェード用の黒い画像
 
     static readonly int ProgressID = Shader.PropertyToID("_Progress");
 
     RenderTexture snapshot;
     bool isPlaying;
+    public bool IsPlaying => isPlaying;   // 切り替えの途中かどうかを、ほかのスクリプトから見るため
 
     void Awake()
     {
         overlay.gameObject.SetActive(false);
+        fadeOverlay.gameObject.SetActive(false);
     }
 
     // 今の画面を撮って返す
@@ -89,6 +92,42 @@ public class ScreenTransition : MonoBehaviour
         overlay.material = null;
         if(instance != null) Destroy(instance);
         isPlaying = false;
+    }
+
+    // 画面を黒くしてから切り替え、黒を消して次の画面を見せる
+    public async UniTask PlayFade(float duration, Action switchScreen)
+    {
+        if(isPlaying) return;
+        isPlaying = true;
+
+        fadeOverlay.gameObject.SetActive(true);
+
+        await FadeAsync(0f, 1f, duration / 2f);   // 透明 → 黒
+        switchScreen();                           // 真っ黒な間に切り替える
+        await FadeAsync(1f, 0f, duration / 2f);   // 黒 → 透明
+
+        fadeOverlay.gameObject.SetActive(false);
+        isPlaying = false;
+    }
+
+    // fadeOverlay の透明度を from → to に、length 秒かけて変える
+    async UniTask FadeAsync(float from, float to, float length)
+    {
+        float time = 0;
+        while(time < length)
+        {
+            SetFadeAlpha(Mathf.Lerp(from, to, time / length));
+            time += Time.unscaledDeltaTime;
+            await UniTask.Yield();
+        }
+
+        SetFadeAlpha(to);
+        await UniTask.Yield();
+    }
+
+    void SetFadeAlpha(float alpha)
+    {
+        fadeOverlay.color = new Color(0f, 0f, 0f, alpha);
     }
 
     void OnDestroy()

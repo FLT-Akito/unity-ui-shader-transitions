@@ -22,13 +22,10 @@ public class DemoNavigator : MonoBehaviour
 
     [Header("戻るボタン")]
     [SerializeField] Button inventoryBackButton;
-    [SerializeField] Button fieldBackButton;
-    [SerializeField] Button battleBackButton;
     [SerializeField] Button gameplayBackButton;
 
     [Header("演出")]
-    [SerializeField] Material dissolveMaterial;
-    [SerializeField] float duration = 1.2f;
+    [SerializeField] float fadeDuration = 0.8f;   // 黒くなる＋戻る の合計（秒）
 
     [Header("電源オフのデモ")]
     [SerializeField] QuitController quitController;
@@ -47,8 +44,6 @@ public class DemoNavigator : MonoBehaviour
 
         // 各デモ → ハブ
         inventoryBackButton.onClick.AddListener(BackToMenu);
-        fieldBackButton.onClick.AddListener(BackToMenu);
-        battleBackButton.onClick.AddListener(BackToMenu);
         gameplayBackButton.onClick.AddListener(BackToMenu);
     }
 
@@ -71,16 +66,16 @@ public class DemoNavigator : MonoBehaviour
         GoTo(menuScreen);
     }
 
-    // 画面全体ディゾルブで、to の画面に切り替える
+    // フェードで、to の画面に切り替える
     void GoTo(GameObject to)
     {
-        transition.Play(dissolveMaterial, duration, () => ShowOnly(to)).Forget();
+        transition.PlayFade(fadeDuration, () => ShowOnly(to)).Forget();
     }
 
     // 電源オフのデモへ: GameplayScreen に切り替えて、終了確認ダイアログを開いた状態にする
     void GoToPowerOff()
     {
-        transition.Play(dissolveMaterial, duration, () =>
+        transition.PlayFade(fadeDuration, () =>
         {
             ShowOnly(gameplayScreen);
             quitController.OpenDialog();
