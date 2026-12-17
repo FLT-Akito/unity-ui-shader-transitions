@@ -6,7 +6,7 @@ public class HubPresenter : MonoBehaviour
     [SerializeField] HubView view;
     [SerializeField] HubPreview preview;
     [SerializeField] DemoNavigator navigator;
-    [SerializeField] QuitController quitController;
+    [SerializeField] QuitPresenter quitPresenter;
 
     readonly HubModel model = new();
 
@@ -30,7 +30,7 @@ public class HubPresenter : MonoBehaviour
         view.Selected.Subscribe(index => model.Select(index)).AddTo(this);
         view.Submitted.Subscribe(index => Open(index)).AddTo(this);
 
-        quitController.IsOpen.Subscribe(isOpen => model.SetStopped(isOpen)).AddTo(this);
+        quitPresenter.IsOpen.Subscribe(isOpen => model.SetStopped(isOpen)).AddTo(this);
     }
 
     void Open(int index)
@@ -42,7 +42,7 @@ public class HubPresenter : MonoBehaviour
             case 0: navigator.OpenInventory(); break;   // ディゾルブ
             case 1: navigator.OpenField(); break;       // ガラス割れ
             case 2: navigator.OpenGameplay(); break;    // 背景ブラー
-            case 3: quitController.OpenDialog(); break; // 電源オフ
+            case 3: quitPresenter.OpenDialog(); break; // 電源オフ
         }
     }
  
