@@ -1,0 +1,86 @@
+using Cysharp.Threading.Tasks;
+using R3;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PausePresenter : MonoBehaviour
+{
+    [SerializeField] PauseView view;
+    [SerializeField] DemoNavigator navigator;     // ハブに戻るときに使う
+    [SerializeField] ScreenTransition transition;
+
+    [Header("ポーズできるか調べる画面")]
+    [SerializeField] GameObject gameplayScreen;
+    [SerializeField] GameObject settingsPanel;
+
+    bool isOpen;
+    bool isPlaying;   // 開く・閉じる演出の途中か
+
+    void Start()
+    {
+        view.HideNow();
+
+        view.Resumed.Subscribe(_ => Close().Forget()).AddTo(this);
+        view.TitleSelected.Subscribe(_ => BackToTitle().Forget()).AddTo(this);
+    }
+
+    void Update()
+    {
+        if (Keyboard.current == null) return;
+        if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
+
+        if (!gameplayScreen.activeInHierarchy) return;
+        if (transition.IsPlaying) return;
+
+        if (settingsPanel.activeSelf) return;
+
+        if (isOpen)
+        {
+            Close().Forget();
+        } 
+        else
+        {
+            Open().Forget();
+        } 
+    }
+
+    async UniTask Open()
+    {
+        if (isOpen || isPlaying) return;
+
+        isOpen = true;
+        isPlaying = true;
+        Time.timeScale = 0f;   // 時間を止める
+
+        await view.Show();
+
+        isPlaying = false;
+    }
+
+    async UniTask Close()
+    {
+        if (!isOpen || isPlaying) return;
+
+        isPlaying = true;
+
+        await view.Hide();
+
+        Time.timeScale = 1f;   // 時間を動かす
+        isOpen = false;
+        isPlaying = false;
+    }
+
+    async UniTask BackToTitle()
+    {
+        if (!isOpen || isPlaying) return;
+
+        await Close();
+        navigator.BackToMenu();
+    }
+
+    void OnDisable()
+    {
+        // 途中で消えても、時間が止まったままにならないように戻す
+        Time.timeScale = 1f;
+    }
+}
