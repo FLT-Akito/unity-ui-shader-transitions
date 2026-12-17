@@ -1,22 +1,19 @@
 using Cysharp.Threading.Tasks;
+using R3;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class ItemDiscardController : MonoBehaviour
+public class InventoryView : MonoBehaviour
 {
-    [SerializeField] ScreenTransition transition;
-    [SerializeField] DemoNavigator navigator;      // ハブに戻るときに使う
-    [SerializeField] GameObject inventoryScreen;
-
     [Header("アイテム")]
     [SerializeField] RectTransform itemCard;
     [SerializeField] GameObject emptyLabel;
 
     [Header("操作")]
     [SerializeField] Button discardButton;
-    [SerializeField] TMP_Text actionLabel;   // スペースの説明の文字
+    [SerializeField] TMP_Text actionLabel;   
 
     [Header("演出")]
     [SerializeField] RawImage partialOverlay;
@@ -26,59 +23,37 @@ public class ItemDiscardController : MonoBehaviour
     static readonly int ProgressID = Shader.PropertyToID("_Progress");
     static readonly int SrcRectID = Shader.PropertyToID("_SrcRect");
 
-    bool isPlaying;
+    readonly Subject<Unit> spacePressed = new();
+    readonly Subject<Unit> escPressed = new();
 
-    void Start()
-    {
-        partialOverlay.gameObject.SetActive(false);
-        Restock();
-        
-        discardButton.onClick.AddListener(() => DiscardAsync().Forget());
-    }
+    public Observable<Unit> DiscardClicked => discardButton.OnClickAsObservable();
+    public Observable<Unit> SpacePressed => spacePressed;
+    public Observable<Unit> EscPressed => escPressed;
 
     void Update()
     {
         if (Keyboard.current == null) return;
-        if (!inventoryScreen.activeInHierarchy) return;
 
-        // 演出やフェードの途中は、キーを受け付けない
-        if (isPlaying || transition.IsPlaying) return;
-
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            // アイテムがあれば捨てる。なければ元に戻す
-            if (itemCard.gameObject.activeSelf) DiscardAsync().Forget();
-            else Restock();
-        }
-        else if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            navigator.BackToMenu();
-        }
+        if (Keyboard.current.spaceKey.wasPressedThisFrame) spacePressed.OnNext(Unit.Default);
+        else if (Keyboard.current.escapeKey.wasPressedThisFrame) escPressed.OnNext(Unit.Default);
     }
 
-    // アイテムを元に戻す
-    void Restock()
+    public void ShowItem(bool hasItem)
     {
-        itemCard.gameObject.SetActive(true);
-        emptyLabel.SetActive(false);
-        actionLabel.text = "捨てる";
+        itemCard.gameObject.SetActive(hasItem);
+        emptyLabel.SetActive(!hasItem);
+        actionLabel.text = hasItem ? "捨てる" : "もう一度";
     }
 
-    // アイテムを捨てる
-    async UniTask DiscardAsync()
+    // captured（今の画面を撮った絵）を使って、カードだけを溶かす
+    public async UniTask PlayDissolve(Texture captured)
     {
-        if (isPlaying || transition.IsPlaying) return;
-        isPlaying = true;
-
-        //今の画面をキャプチャする
-        RenderTexture captured = await transition.CaptureAsync();
-
-        //ItemCard が画面のどこにあるかを調べる
+        // ItemCard が画面のどこにあるかを調べる
         Rect cardRect = GetScreenRect(itemCard);
 
-        //PartialOverlay に撮った絵を入れて、ItemCard と同じ場所に重ねる
+        // PartialOverlay に撮った絵を入れて、ItemCard と同じ場所に重ねる
         Material instance = new Material(dissolveMaterial);
-        instance.SetFloat(ProgressID,0);
+        instance.SetFloat(ProgressID, 0);
         instance.SetVector(SrcRectID, ToSrcRect(cardRect));
 
         partialOverlay.texture = captured;
@@ -88,12 +63,9 @@ public class ItemDiscardController : MonoBehaviour
 
         itemCard.gameObject.SetActive(false);
 
-        //_Progress を 0 → 1 に進める 
-        float time = 0;
-        while(time < duration)
+        for (float time = 0; time < duration; time += Time.unscaledDeltaTime)
         {
             instance.SetFloat(ProgressID, time / duration);
-            time += Time.unscaledDeltaTime;
             await UniTask.Yield();
         }
 
@@ -101,10 +73,6 @@ public class ItemDiscardController : MonoBehaviour
         partialOverlay.texture = null;
         partialOverlay.material = null;
         Destroy(instance);
-
-        emptyLabel.SetActive(true);
-        actionLabel.text = "もう一度";
-        isPlaying = false;
     }
 
     // UI が画面のどこにあるかを、ピクセル単位の四角形で返す
@@ -131,13 +99,11 @@ public class ItemDiscardController : MonoBehaviour
         float w = rect.width / Screen.width;
         float h = rect.height / Screen.height;
 
-        // DirectX などでは撮った絵が上下逆なので、上下反転して読む
         return SystemInfo.graphicsUVStartsAtTop
                ? new Vector4(x, 1.0f - y, w, -h)
                : new Vector4(x, y, w, h);
     }
 
-    // PartialOverlay を、指定した四角形の位置と大きさに合わせる
     void PlaceOverlay(Rect rect)
     {
         RectTransform rt = partialOverlay.rectTransform;
