@@ -17405,6 +17405,7 @@ GameObject:
   - component: {fileID: 1814890440}
   - component: {fileID: 1814890441}
   - component: {fileID: 1814890442}
+  - component: {fileID: 1814890443}
   m_Layer: 0
   m_Name: System
   m_TagString: Untagged
@@ -17526,15 +17527,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3494f1e1bd60bf646b2e4316df4eca60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EncounterController
-  transition: {fileID: 1814890432}
-  navigator: {fileID: 1814890439}
-  input: {fileID: 1814890442}
   fieldScreen: {fileID: 543179130}
   battleScreen: {fileID: 1321821637}
   encounterMark: {fileID: 1017200409}
   pilot: {fileID: 544222616}
-  shatterMaterial: {fileID: 2100000, guid: da42a11a09bd3cc43bda6050995e0dba, type: 2}
-  duration: 2.6
   battleZoomRoot: {fileID: 2117995063}
   battleShade: {fileID: 768454507}
   fieldCanvas: {fileID: 809436817}
@@ -17633,6 +17629,24 @@ MonoBehaviour:
   - {fileID: 708665142}
   - {fileID: 1993775370}
   - {fileID: 1941720560}
+--- !u!114 &1814890443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1814890430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd662bf8a516204c982772b86c7919e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EncounterPresenter
+  view: {fileID: 1814890438}
+  transition: {fileID: 1814890432}
+  navigator: {fileID: 1814890439}
+  input: {fileID: 1814890442}
+  shatterMaterial: {fileID: 2100000, guid: da42a11a09bd3cc43bda6050995e0dba, type: 2}
+  duration: 2.6
 --- !u!1 &1841016707
 GameObject:
   m_ObjectHideFlags: 0

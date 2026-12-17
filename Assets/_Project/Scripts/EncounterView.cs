@@ -1,15 +1,9 @@
-using System;
 using Cysharp.Threading.Tasks;
-using R3;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EncounterController : MonoBehaviour
+public class EncounterView : MonoBehaviour
 {
-    [SerializeField] ScreenTransition transition;
-    [SerializeField] DemoNavigator navigator;   // ハブに戻るときに使う
-    [SerializeField] InputProvider input;
-
     [Header("画面")]
     [SerializeField] GameObject fieldScreen;
     [SerializeField] GameObject battleScreen;
@@ -17,10 +11,6 @@ public class EncounterController : MonoBehaviour
     [Header("遭遇")]
     [SerializeField] RectTransform encounterMark;
     [SerializeField] RectTransform pilot;
-
-    [Header("演出")]
-    [SerializeField] Material shatterMaterial;
-    [SerializeField] float duration = 2.6f;
 
     [Header("戦闘画面")]
     [SerializeField] RectTransform battleZoomRoot;
@@ -30,71 +20,21 @@ public class EncounterController : MonoBehaviour
     [SerializeField] Canvas fieldCanvas;
     [SerializeField] Camera fieldCamera;
 
-    static readonly int ImpactID = Shader.PropertyToID("_Impact");
-    static readonly int AspectID = Shader.PropertyToID("_Aspect");
-    static readonly int GravityID = Shader.PropertyToID("_Gravity");
-
-    bool isPlaying;
-
-    // 演出やフェードの途中は、操作を受け付けない
-    bool IsBusy => isPlaying || transition.IsPlaying;
-    
     RenderTexture fieldTexture;
     Camera mainCamera;
+
+    public bool IsFieldShown => fieldScreen.activeInHierarchy;
+    public bool IsBattleShown => battleScreen.activeInHierarchy;
 
     void Start()
     {
         encounterMark.gameObject.SetActive(false);
         mainCamera = fieldCanvas.worldCamera;
         fieldCamera.enabled = false;
-
-        // スペース: フィールド画面が出ているときだけ遭遇する
-        input.ExecutePressed
-            .Where(_ => fieldScreen.activeInHierarchy && !IsBusy)
-            .Subscribe(_ => EncounterAsync().Forget()).AddTo(this);
-
-        // Esc: フィールド画面か戦闘画面が出ているときだけハブに戻る
-        input.BackPressed
-            .Where(_ => fieldScreen.activeInHierarchy || battleScreen.activeInHierarchy)
-            .Where(_ => !IsBusy)
-            .Subscribe(_ => navigator.BackToMenu()).AddTo(this);
-    }
-
-    // 敵と遭遇したときの全体の流れ
-    async UniTask EncounterAsync()
-    {
-        if (isPlaying) return;
-        isPlaying = true;
-
-        // FieldScreen を隠す前に、割れ始める位置を調べておく
-        Vector2 impact = GetImpactUV();
-
-        Vector2 gravity = Vector2.down;
-
-        PrepareFieldTexture();
-
-        await ShowMarkAsync();
-        await UniTask.Delay(300,ignoreTimeScale: true);
-    
-        await transition.Play(shatterMaterial, duration, SwitchToBattle,
-            (material, t) =>
-            {
-                material.SetVector(ImpactID, impact);
-                material.SetFloat(AspectID, 
-                        (float)Screen.width / (float)Screen.height);
-                
-                material.SetVector(GravityID, gravity);
-
-                UpdateBattleScreen(t);
-            }, fieldTexture);
-
-        RestoreField();
-
-        isPlaying = false;
     }
 
     // 「！」を弾ませながら表示する（大きさ 0 → 1.2 → 1）
-    async UniTask ShowMarkAsync()
+    public async UniTask ShowMarkAsync()
     {
         const float length = 0.2f;
 
@@ -118,7 +58,7 @@ public class EncounterController : MonoBehaviour
     }
 
     // フィールド画面 → 戦闘画面
-    void SwitchToBattle()
+    public void SwitchToBattle()
     {
         encounterMark.gameObject.SetActive(false);
 
@@ -129,7 +69,7 @@ public class EncounterController : MonoBehaviour
     }
 
     // Pilot の位置を、撮った絵の uv（0〜1）に直す
-    Vector2 GetImpactUV()
+    public Vector2 GetImpactUV()
     {
         Camera cam = pilot.GetComponentInParent<Canvas>().worldCamera;
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam,
@@ -143,7 +83,7 @@ public class EncounterController : MonoBehaviour
     }
 
     // 破片の動きに合わせて、BattleScreen を「拡大・暗い」→「元の大きさ・明るい」に戻す
-    void UpdateBattleScreen(float t)
+    public void UpdateBattleScreen(float t)
     {
         // シェーダーの breakProgress と同じ計算（t = 0.38 で 0、t = 1 で 1）
         float breakProgress = Mathf.Clamp01((t - 0.38f) / 0.62f);
@@ -160,8 +100,8 @@ public class EncounterController : MonoBehaviour
         battleShade.color = shade;
     }
 
-    // FieldCamera が描く先を、画面と同じ大きさで用意する
-    void PrepareFieldTexture()
+    // FieldCamera が描く先を、画面と同じ大きさで用意して返す
+    public RenderTexture PrepareFieldTexture()
     {
         if (fieldTexture == null || fieldTexture.width != Screen.width ||
          fieldTexture.height != Screen.height)
@@ -171,10 +111,11 @@ public class EncounterController : MonoBehaviour
         }
 
         fieldCamera.targetTexture = fieldTexture;
+        return fieldTexture;
     }
 
     // 割れ終わったら、FieldCanvas を Main Camera に戻して FieldScreen を隠す
-    void RestoreField()
+    public void RestoreField()
     {
         fieldCamera.enabled = false;
         fieldCanvas.worldCamera = mainCamera;
