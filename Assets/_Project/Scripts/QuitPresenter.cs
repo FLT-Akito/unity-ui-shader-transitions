@@ -5,6 +5,7 @@ using UnityEngine;
 public class QuitPresenter : MonoBehaviour
 {
     [SerializeField] ScreenTransition transition;
+    [SerializeField] InputProvider input;
 
     [Header("画面")]
     [SerializeField] QuitDialogView dialog;       
@@ -28,6 +29,16 @@ public class QuitPresenter : MonoBehaviour
         dialog.Canceled.Subscribe(_ => Cancel()).AddTo(this);
         dialog.Confirmed.Subscribe(_ => PowerOff()).AddTo(this);
         powerOffView.Restarted.Subscribe(_ => PowerOn()).AddTo(this);
+
+        // Esc: 終了確認が出ているときだけ「やめる」
+        input.BackPressed
+            .Where(_ => dialog.isActiveAndEnabled)
+            .Subscribe(_ => Cancel()).AddTo(this);
+
+        // スペース: 電源オフ画面が出ているときだけ「再起動」
+        input.ExecutePressed
+            .Where(_ => powerOffView.isActiveAndEnabled)
+            .Subscribe(_ => PowerOn()).AddTo(this);
     }
 
     // 確認ダイアログを開く

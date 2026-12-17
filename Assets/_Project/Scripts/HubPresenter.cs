@@ -7,6 +7,7 @@ public class HubPresenter : MonoBehaviour
     [SerializeField] HubPreview preview;
     [SerializeField] DemoNavigator navigator;
     [SerializeField] QuitPresenter quitPresenter;
+    [SerializeField] InputProvider input;
 
     readonly HubModel model = new();
 
@@ -30,7 +31,19 @@ public class HubPresenter : MonoBehaviour
         view.Selected.Subscribe(index => model.Select(index)).AddTo(this);
         view.Submitted.Subscribe(index => Open(index)).AddTo(this);
 
+        // InputProvider → Presenter: ハブを操作できるときだけ受ける
+        input.OpenPressed
+            .Where(_ => view.isActiveAndEnabled && !model.IsStopped.CurrentValue)
+            .Subscribe(index => OpenByNumber(index)).AddTo(this);
+
         quitPresenter.IsOpen.Subscribe(isOpen => model.SetStopped(isOpen)).AddTo(this);
+    }
+
+    // 数字キー: 項目を選んでから開く
+    void OpenByNumber(int index)
+    {
+        view.Select(index);
+        Open(index);
     }
 
     void Open(int index)

@@ -4242,6 +4242,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 443530687}
   m_CullTransparentMesh: 1
+--- !u!114 &444743316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Execute
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: df94dcb4-eebf-4eff-b8ec-f56374b4058f
 --- !u!1 &453323440
 GameObject:
   m_ObjectHideFlags: 0
@@ -6435,6 +6449,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 702426624}
   m_CullTransparentMesh: 1
+--- !u!114 &708665142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Open2
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 185c3eb5-54dd-46aa-a9d1-f7d693d53012
 --- !u!1 &722718142
 GameObject:
   m_ObjectHideFlags: 0
@@ -9165,7 +9193,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u300C\u6D88\u3048\u305F\u30FB\u58CA\u308C\u305F\u30FB\u6B62\u307E\u3063\u305F\u300D\u3092\u3001\u898B\u305F\u3060\u3051\u3067\u5206\u304B\u308BUI\u306B"
+  m_text: "UI\u6F14\u51FA\u30C7\u30E2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 16b93cef08af5ec4296783cc035d946c, type: 2}
   m_sharedMaterial: {fileID: 2231047859896258360, guid: 16b93cef08af5ec4296783cc035d946c, type: 2}
@@ -11850,6 +11878,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1216735442}
   m_CullTransparentMesh: 1
+--- !u!114 &1226630466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Open1
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 6aadd273-e7de-469c-a095-c88d84ccd2d3
 --- !u!1 &1227959512
 GameObject:
   m_ObjectHideFlags: 0
@@ -14446,6 +14488,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1481207150}
   m_CullTransparentMesh: 1
+--- !u!114 &1482613340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Back
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 24729a88-23fd-4907-88d6-2f30997b4eb1
 --- !u!1 &1500354041
 GameObject:
   m_ObjectHideFlags: 0
@@ -17347,6 +17403,7 @@ GameObject:
   - component: {fileID: 1814890439}
   - component: {fileID: 1814890440}
   - component: {fileID: 1814890441}
+  - component: {fileID: 1814890442}
   m_Layer: 0
   m_Name: System
   m_TagString: Untagged
@@ -17398,6 +17455,7 @@ MonoBehaviour:
   view: {fileID: 26328440}
   navigator: {fileID: 1814890439}
   transition: {fileID: 1814890432}
+  input: {fileID: 1814890442}
   gameplayScreen: {fileID: 1914418989}
   settingsPanel: {fileID: 1907228589}
 --- !u!114 &1814890435
@@ -17420,6 +17478,7 @@ MonoBehaviour:
   openX: -40
   closedX: 520
   pauseGroup: {fileID: 49284116}
+  input: {fileID: 1814890442}
 --- !u!114 &1814890436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17433,6 +17492,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuitController
   transition: {fileID: 1814890432}
+  input: {fileID: 1814890442}
   dialog: {fileID: 1800776889}
   powerOffView: {fileID: 1260316769}
   menuScreen: {fileID: 1503939085}
@@ -17454,6 +17514,7 @@ MonoBehaviour:
   view: {fileID: 399875496}
   transition: {fileID: 1814890432}
   navigator: {fileID: 1814890439}
+  input: {fileID: 1814890442}
 --- !u!114 &1814890438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17468,6 +17529,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EncounterController
   transition: {fileID: 1814890432}
   navigator: {fileID: 1814890439}
+  input: {fileID: 1814890442}
   fieldScreen: {fileID: 543179130}
   battleScreen: {fileID: 1321821637}
   encounterMark: {fileID: 1017200409}
@@ -17552,6 +17614,26 @@ MonoBehaviour:
   preview: {fileID: 389873277}
   navigator: {fileID: 1814890439}
   quitPresenter: {fileID: 1814890436}
+  input: {fileID: 1814890442}
+--- !u!114 &1814890442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1814890430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 219a7513e71b5e14285d0bbaec3f99c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputProvider
+  executeAction: {fileID: 444743316}
+  backAction: {fileID: 1482613340}
+  openActions:
+  - {fileID: 1226630466}
+  - {fileID: 708665142}
+  - {fileID: 1993775370}
+  - {fileID: 1941720560}
 --- !u!1 &1841016707
 GameObject:
   m_ObjectHideFlags: 0
@@ -18724,6 +18806,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1926659972}
   m_CullTransparentMesh: 1
+--- !u!114 &1941720560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Open4
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 37487bd9-bca7-494c-98f0-5f07621e3ee8
 --- !u!1 &1943449688
 GameObject:
   m_ObjectHideFlags: 0
@@ -19555,6 +19651,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectionKeeper
   first: {fileID: 1123580478}
+--- !u!114 &1993775370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1515ab76e54f068e2f2207940fab32, type: 3}
+  m_Name: Demo/Open3
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
+  m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_ActionId: 9b4ad9c9-5e60-4820-bf29-a0ff536bfe51
 --- !u!1 &1995291183
 GameObject:
   m_ObjectHideFlags: 0

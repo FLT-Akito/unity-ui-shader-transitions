@@ -87,7 +87,6 @@ public class HubView : MonoBehaviour
         {
             SelectByMouse();
             FollowSelection();
-            SubmitByNumber();
         }
 
         MoveCursor();
@@ -128,18 +127,10 @@ public class HubView : MonoBehaviour
         buttons[shown].Select();
     }
 
-    void SubmitByNumber()
+    // index 番目の項目を選ぶ
+    public void Select(int index)
     {
-        if (Keyboard.current == null) return;
-
-        for(int i = 0; i < buttons.Length; i++)
-        {
-            if (!Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) continue;
-            
-            buttons[i].Select();
-            submitted.OnNext(i);
-            return;
-        }
+        buttons[index].Select();
     }
 
     public void SetStopped(bool stopped)

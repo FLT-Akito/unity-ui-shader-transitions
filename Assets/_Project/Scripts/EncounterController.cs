@@ -1,13 +1,14 @@
 using System;
 using Cysharp.Threading.Tasks;
+using R3;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class EncounterController : MonoBehaviour
 {
     [SerializeField] ScreenTransition transition;
     [SerializeField] DemoNavigator navigator;   // ハブに戻るときに使う
+    [SerializeField] InputProvider input;
 
     [Header("画面")]
     [SerializeField] GameObject fieldScreen;
@@ -34,6 +35,9 @@ public class EncounterController : MonoBehaviour
     static readonly int GravityID = Shader.PropertyToID("_Gravity");
 
     bool isPlaying;
+
+    // 演出やフェードの途中は、操作を受け付けない
+    bool IsBusy => isPlaying || transition.IsPlaying;
     
     RenderTexture fieldTexture;
     Camera mainCamera;
@@ -43,29 +47,17 @@ public class EncounterController : MonoBehaviour
         encounterMark.gameObject.SetActive(false);
         mainCamera = fieldCanvas.worldCamera;
         fieldCamera.enabled = false;
-    }
 
-    void Update()
-    {
-        if (Keyboard.current == null) return;
+        // スペース: フィールド画面が出ているときだけ遭遇する
+        input.ExecutePressed
+            .Where(_ => fieldScreen.activeInHierarchy && !IsBusy)
+            .Subscribe(_ => EncounterAsync().Forget()).AddTo(this);
 
-        bool isField = fieldScreen.activeInHierarchy;
-        bool isBattle = battleScreen.activeInHierarchy;
-
-        // FieldScreen も BattleScreen も出ていないときは何もしない
-        if (!isField && !isBattle) return;
-
-        // フェードや演出の途中は、キーを受け付けない
-        if (isPlaying || transition.IsPlaying) return;
-
-        if (isField && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            EncounterAsync().Forget();
-        }
-        else if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            navigator.BackToMenu();
-        }
+        // Esc: フィールド画面か戦闘画面が出ているときだけハブに戻る
+        input.BackPressed
+            .Where(_ => fieldScreen.activeInHierarchy || battleScreen.activeInHierarchy)
+            .Where(_ => !IsBusy)
+            .Subscribe(_ => navigator.BackToMenu()).AddTo(this);
     }
 
     // 敵と遭遇したときの全体の流れ

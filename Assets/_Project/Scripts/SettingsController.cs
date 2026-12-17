@@ -1,7 +1,7 @@
 using Cysharp.Threading.Tasks;
+using R3;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class SettingsController : MonoBehaviour
@@ -16,6 +16,7 @@ public class SettingsController : MonoBehaviour
 
     [Header("キー操作")]
     [SerializeField] CanvasGroup pauseGroup;     // PausePanel の Canvas Group
+    [SerializeField] InputProvider input;
 
     bool isPlaying;
 
@@ -27,18 +28,11 @@ public class SettingsController : MonoBehaviour
 
         openButton.onClick.AddListener(() => Play(0f, 1f).Forget());
         closeButton.onClick.AddListener(() => Play(1f, 0f).Forget());
-    }
 
-    void Update()
-    {
-        if (Keyboard.current == null) return;
-        if (!panel.gameObject.activeSelf) return;
-
-        // パネルが出ているときは、Esc でも閉じる
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            Play(1f, 0f).Forget();
-        }
+        // Esc: パネルが出ているときだけ閉じる
+        input.BackPressed
+            .Where(_ => panel.gameObject.activeSelf)
+            .Subscribe(_ => Play(1f, 0f).Forget()).AddTo(this);
     }
 
     async UniTask Play(float from, float to)

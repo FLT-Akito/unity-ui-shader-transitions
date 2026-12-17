@@ -2,7 +2,6 @@ using Cysharp.Threading.Tasks;
 using R3;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class InventoryView : MonoBehaviour
@@ -23,20 +22,7 @@ public class InventoryView : MonoBehaviour
     static readonly int ProgressID = Shader.PropertyToID("_Progress");
     static readonly int SrcRectID = Shader.PropertyToID("_SrcRect");
 
-    readonly Subject<Unit> spacePressed = new();
-    readonly Subject<Unit> escPressed = new();
-
     public Observable<Unit> DiscardClicked => discardButton.OnClickAsObservable();
-    public Observable<Unit> SpacePressed => spacePressed;
-    public Observable<Unit> EscPressed => escPressed;
-
-    void Update()
-    {
-        if (Keyboard.current == null) return;
-
-        if (Keyboard.current.spaceKey.wasPressedThisFrame) spacePressed.OnNext(Unit.Default);
-        else if (Keyboard.current.escapeKey.wasPressedThisFrame) escPressed.OnNext(Unit.Default);
-    }
 
     public void ShowItem(bool hasItem)
     {

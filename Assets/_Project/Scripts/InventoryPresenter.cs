@@ -7,6 +7,7 @@ public class InventoryPresenter : MonoBehaviour
     [SerializeField] InventoryView view;
     [SerializeField] ScreenTransition transition;
     [SerializeField] DemoNavigator navigator;      // ハブに戻るときに使う
+    [SerializeField] InputProvider input;
 
     readonly InventoryModel model = new();
 
@@ -22,8 +23,15 @@ public class InventoryPresenter : MonoBehaviour
 
         // View → Presenter: 操作の知らせを受ける
         view.DiscardClicked.Subscribe(_ => Discard().Forget()).AddTo(this);
-        view.SpacePressed.Subscribe(_ => DiscardOrRestock()).AddTo(this);
-        view.EscPressed.Subscribe(_ => Back()).AddTo(this);
+
+        // InputProvider → Presenter: インベントリが出ているときだけ受ける
+        input.ExecutePressed
+            .Where(_ => view.isActiveAndEnabled)
+            .Subscribe(_ => DiscardOrRestock()).AddTo(this);
+
+        input.BackPressed
+            .Where(_ => view.isActiveAndEnabled)
+            .Subscribe(_ => Back()).AddTo(this);
     }
 
     // アイテムがあれば捨てる。なければ元に戻す

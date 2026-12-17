@@ -1,13 +1,13 @@
 using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PausePresenter : MonoBehaviour
 {
     [SerializeField] PauseView view;
     [SerializeField] DemoNavigator navigator;     // ハブに戻るときに使う
     [SerializeField] ScreenTransition transition;
+    [SerializeField] InputProvider input;
 
     [Header("ポーズできるか調べる画面")]
     [SerializeField] GameObject gameplayScreen;
@@ -22,16 +22,17 @@ public class PausePresenter : MonoBehaviour
 
         view.Resumed.Subscribe(_ => Close().Forget()).AddTo(this);
         view.TitleSelected.Subscribe(_ => BackToTitle().Forget()).AddTo(this);
+
+        // Esc: ゲーム画面が出ているときだけ受ける
+        input.BackPressed
+            .Where(_ => gameplayScreen.activeInHierarchy)
+            .Subscribe(_ => OpenOrClose()).AddTo(this);
     }
 
-    void Update()
+    // 開いていれば閉じる。閉じていれば開く
+    void OpenOrClose()
     {
-        if (Keyboard.current == null) return;
-        if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
-
-        if (!gameplayScreen.activeInHierarchy) return;
         if (transition.IsPlaying) return;
-
         if (settingsPanel.activeSelf) return;
 
         if (isOpen)
