@@ -9,6 +9,7 @@ public class HubPreview : MonoBehaviour
     class Effect
     {
         public Texture before; // 始まる前の画像
+        public Texture during; // 演出の途中に後ろに出す画像（空なら after を使う）
         public Texture after;  // 終わった後の画像
         public Material material;
         public RectTransform mark;
@@ -62,6 +63,12 @@ public class HubPreview : MonoBehaviour
         
         if (effect.mark != null) UpdateMark(effect.mark, time - wait);
 
+        // 終わるまでは during、終わったら after を後ろに出す
+        bool isFinished = progress >= 1f;
+        back.texture = effect.during != null && !isFinished
+                       ? effect.during
+                       : effect.after;
+
         if (material != null)
         {
             material.SetFloat(ProgressID, progress);
@@ -87,7 +94,6 @@ public class HubPreview : MonoBehaviour
         }
 
         Effect effect = effects[index];
-        back.texture = effect.after;
         front.texture = effect.before;
         cover.texture = effect.before;
 

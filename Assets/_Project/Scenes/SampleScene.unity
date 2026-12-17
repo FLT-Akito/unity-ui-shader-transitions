@@ -3112,6 +3112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HubPreview
   effects:
   - before: {fileID: 2800000, guid: db1564f09a4847d4a95adc1c4e1bdc50, type: 3}
+    during: {fileID: 2800000, guid: c9ea7781e9734e559b3d004fcbe5a912, type: 3}
     after: {fileID: 2800000, guid: 0ccd7043550277c45a9bb0fdf09d2100, type: 3}
     material: {fileID: 2100000, guid: 957e372f5fef5fd45936f3bac1225660, type: 2}
     mark: {fileID: 0}
@@ -3124,6 +3125,7 @@ MonoBehaviour:
     duaration: 1.6
     hold: 0.7
   - before: {fileID: 2800000, guid: b760e0a89f112ee47a58924bf524100a, type: 3}
+    during: {fileID: 0}
     after: {fileID: 2800000, guid: 81a7815e5d3254d48a3ab681be80d140, type: 3}
     material: {fileID: 2100000, guid: da42a11a09bd3cc43bda6050995e0dba, type: 2}
     mark: {fileID: 1673323993}
@@ -3136,6 +3138,7 @@ MonoBehaviour:
     duaration: 2.6
     hold: 1
   - before: {fileID: 2800000, guid: ed2a387ed21029d4e87a1d401416284c, type: 3}
+    during: {fileID: 0}
     after: {fileID: 2800000, guid: ba0b9823f164b734b903cb47d29c9265, type: 3}
     material: {fileID: 0}
     mark: {fileID: 0}
@@ -3148,6 +3151,7 @@ MonoBehaviour:
     duaration: 0.6
     hold: 1.8
   - before: {fileID: 2800000, guid: 1633c85d0e1b55c4cb25546855de9baf, type: 3}
+    during: {fileID: 0}
     after: {fileID: 2800000, guid: 1633c85d0e1b55c4cb25546855de9baf, type: 3}
     material: {fileID: 2100000, guid: 74e78cee25b28f64fa0df629f8c41b0e, type: 2}
     mark: {fileID: 0}
