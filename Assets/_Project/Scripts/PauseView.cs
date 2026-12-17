@@ -10,12 +10,14 @@ public class PauseView : MonoBehaviour
     [SerializeField] RectTransform panel;        
     [SerializeField] CanvasGroup panelGroup;     
     [SerializeField] Button resumeButton;
+    [SerializeField] Button settingsButton;
     [SerializeField] Button titleButton;
     [SerializeField] float duration = 0.6f;      
 
     static readonly int BlurAmountId = Shader.PropertyToID("_BlurAmount");
 
     public Observable<Unit> Resumed => resumeButton.OnClickAsObservable();
+    public Observable<Unit> SettingsSelected => settingsButton.OnClickAsObservable();
     public Observable<Unit> TitleSelected => titleButton.OnClickAsObservable();
 
     public void HideNow()
@@ -43,6 +45,15 @@ public class PauseView : MonoBehaviour
         await Play(1f, 0f);
 
         gameObject.SetActive(false);
+    }
+
+    // 設定が出ている間は、ポーズメニューを操作できなくする
+    public void SetSettingsOpen(bool isOpen)
+    {
+        panelGroup.interactable = !isOpen;
+
+        // 設定が閉じたら、「設定」を選んだ状態に戻す
+        if (!isOpen) settingsButton.Select();
     }
 
     async UniTask Play(float from, float to)

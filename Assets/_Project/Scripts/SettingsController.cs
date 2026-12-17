@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 public class SettingsController : MonoBehaviour
 {
-    [SerializeField] Button openButton;          // ポーズメニューの SettingsButton
     [SerializeField] Button closeButton;         // パネルの CloseButton
     [SerializeField] RectTransform panel;        // SettingsPanel
     [SerializeField] Image dim;                  // Dim
@@ -15,10 +14,13 @@ public class SettingsController : MonoBehaviour
     [SerializeField] float closedX = 520f;       // 閉じたときのパネルの位置（画面の外）
 
     [Header("キー操作")]
-    [SerializeField] CanvasGroup pauseGroup;     // PausePanel の Canvas Group
     [SerializeField] InputProvider input;
 
     bool isPlaying;
+
+    // 設定が出ているか（開き始めてから、閉じ終わるまで true）
+    readonly ReactiveProperty<bool> isOpen = new(false);
+    public ReadOnlyReactiveProperty<bool> IsOpen => isOpen;
 
     void Start()
     {
@@ -26,13 +28,18 @@ public class SettingsController : MonoBehaviour
         dim.gameObject.SetActive(false);
         panel.gameObject.SetActive(false);
 
-        openButton.onClick.AddListener(() => Play(0f, 1f).Forget());
         closeButton.onClick.AddListener(() => Play(1f, 0f).Forget());
 
         // Esc: パネルが出ているときだけ閉じる
         input.BackPressed
-            .Where(_ => panel.gameObject.activeSelf)
+            .Where(_ => isOpen.Value)
             .Subscribe(_ => Play(1f, 0f).Forget()).AddTo(this);
+    }
+
+    // 設定を開く
+    public void Open()
+    {
+        Play(0f, 1f).Forget();
     }
 
     async UniTask Play(float from, float to)
@@ -40,8 +47,8 @@ public class SettingsController : MonoBehaviour
         if(isPlaying) return;
         isPlaying = true;
 
-        // 後ろのポーズメニューを操作できなくして、選択も外す
-        pauseGroup.interactable = false;
+        // 出ていることを知らせて、選択を外す
+        isOpen.Value = true;
         EventSystem.current.SetSelectedGameObject(null);
 
         dim.gameObject.SetActive(true);
@@ -62,9 +69,7 @@ public class SettingsController : MonoBehaviour
             dim.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
 
-            // ポーズメニューを操作できるように戻して、「設定」を選ぶ
-            pauseGroup.interactable = true;
-            openButton.Select();
+            isOpen.Value = false;   // 閉じ終わったことを知らせる
         }
 
         isPlaying = false;

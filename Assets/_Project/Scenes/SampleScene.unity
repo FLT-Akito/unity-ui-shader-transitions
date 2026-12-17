@@ -447,6 +447,7 @@ MonoBehaviour:
   panel: {fileID: 49284115}
   panelGroup: {fileID: 49284116}
   resumeButton: {fileID: 1473542071}
+  settingsButton: {fileID: 1778616036}
   titleButton: {fileID: 1027181146}
   duration: 0.6
 --- !u!1 &31259979
@@ -17453,11 +17454,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseController
   view: {fileID: 26328440}
+  settings: {fileID: 1814890435}
   navigator: {fileID: 1814890439}
   transition: {fileID: 1814890432}
   input: {fileID: 1814890442}
   gameplayScreen: {fileID: 1914418989}
-  settingsPanel: {fileID: 1907228589}
 --- !u!114 &1814890435
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17470,14 +17471,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be15dc13c2156ac4c99e256329fca65f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsController
-  openButton: {fileID: 1778616036}
   closeButton: {fileID: 619110374}
   panel: {fileID: 1907228590}
   dim: {fileID: 1920693310}
   duration: 0.4
   openX: -40
   closedX: 520
-  pauseGroup: {fileID: 49284116}
   input: {fileID: 1814890442}
 --- !u!114 &1814890436
 MonoBehaviour:

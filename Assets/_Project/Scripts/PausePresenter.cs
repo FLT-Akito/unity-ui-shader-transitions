@@ -5,13 +5,13 @@ using UnityEngine;
 public class PausePresenter : MonoBehaviour
 {
     [SerializeField] PauseView view;
+    [SerializeField] SettingsController settings;
     [SerializeField] DemoNavigator navigator;     // ハブに戻るときに使う
     [SerializeField] ScreenTransition transition;
     [SerializeField] InputProvider input;
 
     [Header("ポーズできるか調べる画面")]
     [SerializeField] GameObject gameplayScreen;
-    [SerializeField] GameObject settingsPanel;
 
     bool isOpen;
     bool isPlaying;   // 開く・閉じる演出の途中か
@@ -21,7 +21,13 @@ public class PausePresenter : MonoBehaviour
         view.HideNow();
 
         view.Resumed.Subscribe(_ => Close().Forget()).AddTo(this);
+        view.SettingsSelected.Subscribe(_ => settings.Open()).AddTo(this);
         view.TitleSelected.Subscribe(_ => BackToTitle().Forget()).AddTo(this);
+
+        // 設定が開いた・閉じたら、ポーズメニューに伝える
+        settings.IsOpen
+            .Skip(1)
+            .Subscribe(isSettingsOpen => view.SetSettingsOpen(isSettingsOpen)).AddTo(this);
 
         // Esc: ゲーム画面が出ているときだけ受ける
         input.BackPressed
@@ -33,7 +39,7 @@ public class PausePresenter : MonoBehaviour
     void OpenOrClose()
     {
         if (transition.IsPlaying) return;
-        if (settingsPanel.activeSelf) return;
+        if (settings.IsOpen.CurrentValue) return;
 
         if (isOpen)
         {
