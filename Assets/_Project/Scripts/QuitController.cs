@@ -1,3 +1,4 @@
+using R3;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,7 +12,6 @@ public class QuitController : MonoBehaviour
     [Header("画面")]
     [SerializeField] GameObject powerOffScreen;   
     [SerializeField] GameObject menuScreen;       
-    [SerializeField] GameObject menuHints;        // MenuScreen/KeyHints
 
     [Header("確認ダイアログ")]
     [SerializeField] GameObject quitDialogRoot;   
@@ -26,7 +26,8 @@ public class QuitController : MonoBehaviour
     [SerializeField] Material powerOnMaterial;    
     [SerializeField] float duration = 1.2f;
 
-    public bool IsOpen => quitDialogRoot.activeSelf;   // 終了確認が出ているか
+    readonly ReactiveProperty<bool> isOpen = new(false);
+    public ReadOnlyReactiveProperty<bool> IsOpen => isOpen;
 
     static readonly int AspectID = Shader.PropertyToID("_Aspect");
 
@@ -59,8 +60,10 @@ public class QuitController : MonoBehaviour
     // 確認ダイアログを開く
     public void OpenDialog()
     {
+        if (transition.IsPlaying) return;
+        
         quitDialogRoot.SetActive(true);
-        menuHints.SetActive(false);   // 左下のキーの説明が重ならないように隠す
+        isOpen.Value = true;
         EventSystem.current.SetSelectedGameObject(cancelButton.gameObject);
     }
 
@@ -77,7 +80,7 @@ public class QuitController : MonoBehaviour
     {
         EventSystem.current.SetSelectedGameObject(null);
         quitDialogRoot.SetActive(false);
-        menuHints.SetActive(true);
+        isOpen.Value = false;
     }
 
     // 「終了する」：ダイアログごと電源オフの演出で消して、電源オフ画面へ

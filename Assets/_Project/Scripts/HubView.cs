@@ -1,11 +1,11 @@
+using R3;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 using UnityEngine.UI;
 
-public class HubMenu : MonoBehaviour
+public class HubView : MonoBehaviour
 {
     [SerializeField] Button[] buttons;         
     [SerializeField] RectTransform cursor;        // 黄色い帯
@@ -19,8 +19,8 @@ public class HubMenu : MonoBehaviour
     [SerializeField] Color selectedRed = new Color32(200, 30, 30, 150);
     [SerializeField] Color selectedCyan = new Color32(0, 140, 160, 150);
 
-    [Header("終了確認")]
-    [SerializeField] QuitController quitController;
+    [Header("キーの説明")]                 
+    [SerializeField] GameObject keyHints;
 
     const float restSplit = 2f;     // 普段のずれ
     const float stepTime = 0.04f;   // 1コマの長さ（秒）
@@ -37,9 +37,13 @@ public class HubMenu : MonoBehaviour
     GameObject[] frames;
     Camera uiCamera;
    
-    int current;   
-    public int Current => current;
-    public bool IsStopped => quitController.IsOpen;   // 終了確認が出ている間は止める
+    int shown;         //今、黄色く見せている番号
+    bool isStopped;    //操作を受け付けないか
+
+    readonly Subject<int> selected = new();
+    readonly Subject<int> submitted = new();
+    public Observable<int> Selected => selected;
+    public Observable<int> Submitted => submitted;
 
     string[] texts;
 
@@ -61,9 +65,11 @@ public class HubMenu : MonoBehaviour
 
             reds[i] = CopyLabel(labels[i]);  
             cyans[i] = CopyLabel(labels[i]);
-        }
 
-        Show(0);
+            int index = i;
+            buttons[i].OnClickAsObservable()
+                .Subscribe(_=> submitted.OnNext(index)).AddTo(this);
+        }
     }
 
     // label を複製して、すぐ後ろに置く
@@ -77,10 +83,11 @@ public class HubMenu : MonoBehaviour
 
     void Update()
     {
-        if (!IsStopped)
+        if (!isStopped)
         {
             SelectByMouse();
             FollowSelection();
+            SubmitByNumber();
         }
 
         MoveCursor();
@@ -108,27 +115,47 @@ public class HubMenu : MonoBehaviour
 
     void FollowSelection()
     {
-        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        GameObject target = EventSystem.current.currentSelectedGameObject;
 
         for (int i = 0; i < buttons.Length; i++)
         {
-            if (buttons[i].gameObject != selected) continue;
+            if (buttons[i].gameObject != target) continue;
 
-            if (i != current) Show(i);
+            if (i != shown) selected.OnNext(i);
             return;
         }
 
-        buttons[current].Select();
+        buttons[shown].Select();
+    }
+
+    void SubmitByNumber()
+    {
+        if (Keyboard.current == null) return;
+
+        for(int i = 0; i < buttons.Length; i++)
+        {
+            if (!Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) continue;
+            
+            buttons[i].Select();
+            submitted.OnNext(i);
+            return;
+        }
+    }
+
+    public void SetStopped(bool stopped)
+    {
+        isStopped = stopped;
+        keyHints.SetActive(!stopped);
     }
 
     public void Show(int index)
     {
-        current = index;
+        shown = index;
         splitTime = 0;
 
         for (int i = 0; i < buttons.Length; i++)
         {
-            bool isSelected = i == current;
+            bool isSelected = i == shown;
             labels[i].color = isSelected ? selectedColor : normalColor;
 
             labels[i].text = isSelected
@@ -146,7 +173,7 @@ public class HubMenu : MonoBehaviour
     void MoveCursor()
     {
         Vector3 target = cursor.parent.InverseTransformPoint(
-                                buttons[current].transform.position);
+                                buttons[shown].transform.position);
 
         Vector3 position = cursor.localPosition;
         position.y = Mathf.MoveTowards(position.y, target.y,
@@ -161,7 +188,7 @@ public class HubMenu : MonoBehaviour
         splitTime += Time.unscaledDeltaTime;
 
         int step = Mathf.Min((int)(splitTime / stepTime), slideSteps.Length - 1);
-        PlaceLabel(current, slideSteps[step], splitSteps[step]);
+        PlaceLabel(shown, slideSteps[step], splitSteps[step]);
     }
 
     // slide: 文字全体のずれ、split: 赤と水色が左右に離れる幅

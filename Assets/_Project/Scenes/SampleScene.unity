@@ -3091,7 +3091,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a5d12bba74552d448d7e95e66180e24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HubPreview
-  menu: {fileID: 1503939087}
   effects:
   - before: {fileID: 2800000, guid: db1564f09a4847d4a95adc1c4e1bdc50, type: 3}
     after: {fileID: 2800000, guid: 0ccd7043550277c45a9bb0fdf09d2100, type: 3}
@@ -14566,7 +14565,7 @@ MonoBehaviour:
   normalCyan: {r: 0.23529412, g: 0.8627451, b: 1, a: 0.5019608}
   selectedRed: {r: 0.78431374, g: 0.11764706, b: 0.11764706, a: 0.5882353}
   selectedCyan: {r: 0, g: 0.54901963, b: 0.627451, a: 0.5882353}
-  quitController: {fileID: 1814890436}
+  keyHints: {fileID: 773190229}
 --- !u!1 &1519979696
 GameObject:
   m_ObjectHideFlags: 0
@@ -17275,6 +17274,7 @@ GameObject:
   - component: {fileID: 1814890438}
   - component: {fileID: 1814890439}
   - component: {fileID: 1814890440}
+  - component: {fileID: 1814890441}
   m_Layer: 0
   m_Name: System
   m_TagString: Untagged
@@ -17384,7 +17384,6 @@ MonoBehaviour:
   transition: {fileID: 1814890432}
   powerOffScreen: {fileID: 1260316766}
   menuScreen: {fileID: 1503939085}
-  menuHints: {fileID: 773190229}
   quitDialogRoot: {fileID: 1800776887}
   cancelButton: {fileID: 1123580478}
   confirmButton: {fileID: 618386770}
@@ -17456,13 +17455,7 @@ MonoBehaviour:
   fieldScreen: {fileID: 543179130}
   battleScreen: {fileID: 1321821637}
   gameplayScreen: {fileID: 1914418989}
-  dissolveButton: {fileID: 1757909516}
-  glassButton: {fileID: 1615362655}
-  blurButton: {fileID: 1402650923}
-  powerOffButton: {fileID: 1207869957}
   fadeDuration: 0.8
-  quitController: {fileID: 1814890436}
-  hubMenu: {fileID: 1503939087}
 --- !u!114 &1814890440
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17502,6 +17495,22 @@ MonoBehaviour:
   pilotBackView: {fileID: 1906287143}
   fieldScreen: {fileID: 543179130}
   battleScreen: {fileID: 1321821637}
+--- !u!114 &1814890441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1814890430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6e82631aefe50f489ae4eb354a0dbc2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HubPresenter
+  view: {fileID: 1503939087}
+  preview: {fileID: 389873277}
+  navigator: {fileID: 1814890439}
+  quitController: {fileID: 1814890436}
 --- !u!1 &1841016707
 GameObject:
   m_ObjectHideFlags: 0

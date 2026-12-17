@@ -17,7 +17,6 @@ public class HubPreview : MonoBehaviour
         public float hold = 1f; // 終わった後の画像を見せる長さ（秒）
     }
 
-    [SerializeField] HubMenu menu;
     [SerializeField] Effect[] effects;   
 
     [Header("映す所")]
@@ -38,6 +37,7 @@ public class HubPreview : MonoBehaviour
 
     int shown = -1;   // 今映している演出の番号
     float time;
+    bool isStopped;
 
     void OnEnable()
     {
@@ -46,10 +46,8 @@ public class HubPreview : MonoBehaviour
 
     void Update()
     {
-        if(menu.Current != shown) Show(menu.Current);
-
         // 終了確認が出ている間は、最初の画像で止める
-        if(menu.IsStopped) time = 0;
+        if(isStopped) time = 0;
 
         Effect effect = effects[shown];
 
@@ -78,7 +76,7 @@ public class HubPreview : MonoBehaviour
     }
 
     // index 番目の演出に切り替えて、最初から再生する
-    void Show(int index)
+    public void Show(int index)
     {
         shown = index;
         time = 0;
@@ -112,6 +110,11 @@ public class HubPreview : MonoBehaviour
                                      area.width, area.height));
         material.SetVector(ImpactID, new Vector2(0.42f, 0.32f));
         material.SetVector(GravityID, Vector2.down);
+    }
+
+    public void SetStopped(bool stopped)
+    {
+        isStopped = stopped;
     }
 
     // 「！」を出す（大きさ 0 → 1.2 → 1）。t は出し始めてからの秒数
