@@ -121,3 +121,8 @@ Model（状態）
 | [R3](https://github.com/Cysharp/R3) 1.3.1 | 状態の変化と操作の通知 | MIT |
 | [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity) 4.5.0 | R3 の導入 | MIT |
 | 上の Asset Store の素材3つ | 剣、ドローン、パイロット | Asset Store の規約（このリポジトリには含みません） |
+
+## 作った人
+
+RasterWorks（フリーランスの Unity エンジニア）
+お仕事のご相談は、[rasterworks.jp](https://rasterworks.jp/) からお願いします。
