@@ -13,6 +13,8 @@
 | ![ポーズ画面](Assets/_Project/Textures/Preview/preview_pause.png) | ![終了確認](Assets/_Project/Textures/Preview/preview_quit.png) |
 | ポーズすると、後ろのゲーム画面だけがぼける | ゲームを終了すると、ブラウン管のように画面がつぶれて消える |
 
+▶ [動画で見る（YouTube・1分）](https://youtu.be/1PybuBMcTT8)
+
 ## 動かしてみる（Windows）
 
 Unity がなくても動かせます。[Releases](https://github.com/FLT-Akito/unity-ui-shader-transitions/releases/latest) から zip をダウンロードして展開し、`UnityPortforio.exe` を開いてください。
